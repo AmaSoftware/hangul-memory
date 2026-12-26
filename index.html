@@ -1,0 +1,2203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hangul Memory</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="한글 Memory">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F6F7FB">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+/* ========== Shared by all tabs; each tab's own rules are at the end ========== */
+:root{
+  --accent:#7A1F2B; --accent-soft:#F6E9EB; --ground:#F6F7FB; --card:#FFFFFF;
+  --ink:#1B1F2A; --muted:#5A6070; --line:#D7DBE6; --rule:#ECEEF4;
+  --ok:#1F6B45; --ok-soft:#E5F2EA; --bad:#A2470A; --bad-soft:#FBEDE3;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ground)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--ink);-webkit-text-size-adjust:100%;touch-action:manipulation}
+.ko{font-family:"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif}
+button,input,a{font:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.screen{min-height:100vh;min-height:100dvh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:22px;
+  padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 96px)}
+.panel{display:flex;flex-direction:column;gap:22px}
+.panel[hidden]{display:none}
+h1{margin:0;font-size:28px;font-weight:700}
+.card{background:var(--card);border-radius:18px}
+.empty{padding:18px;color:var(--muted);font-size:15px}
+.note{font-size:14px;color:var(--muted);margin:0}
+.error{padding:16px;border-radius:14px;background:var(--bad-soft);color:var(--bad)}
+.block{display:flex;flex-direction:column;gap:10px}
+.block[hidden]{display:none}
+.label{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;border:1.5px solid var(--line);border-radius:22px;background:var(--card);padding:0 16px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--ink)}
+.chip svg{display:none}
+.chip[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft);color:var(--accent)}
+.chip[aria-pressed="true"] svg{display:block}
+.modes{display:flex;flex-direction:column;gap:10px}
+.mode{min-height:56px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);text-align:left;padding:10px 16px;display:flex;flex-direction:column;gap:2px}
+.mode b{font-size:16px;font-weight:600;color:var(--ink)}.mode span{font-size:13px;color:var(--muted)}
+.mode[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft)}
+.mode[aria-pressed="true"] b{color:var(--accent)}
+/* Profile rows: the look of the Word order buttons, with a tick at the right of the name. */
+#profileList b{display:flex;align-items:center;justify-content:space-between;gap:12px;overflow-wrap:anywhere}
+#profileList svg{flex:none}
+/* Under each name, Rename in the left half of the row and Delete in the right half. */
+#profileList{gap:20px}
+.profile{display:flex;flex-direction:column;gap:8px}
+.profile .mode~.nav .secondary{height:44px;font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{background:var(--card);border-radius:14px;padding:14px 12px;display:flex;flex-direction:column;gap:4px}
+.tile b{font-size:22px}.tile span{font-size:12px;color:var(--muted)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#E6E9F2;padding:4px;border-radius:14px}
+.seg button{height:48px;border:0;border-radius:11px;background:transparent;font-size:17px;font-weight:600;color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--accent);font-weight:700;box-shadow:0 1px 3px rgba(20,30,60,.12)}
+.primary{height:58px;border:0;border-radius:16px;background:var(--accent);color:#fff;font-size:18px;font-weight:700}
+.secondary{height:50px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font-size:16px;font-weight:600}
+.primary:disabled,.secondary:disabled{opacity:.5}
+/* A profile name too long for the header row ends in an ellipsis. */
+#profileBtn span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.iconbtn{width:44px;height:44px;border:0;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;flex:none}
+.bar{height:6px;border-radius:3px;background:var(--rule);overflow:hidden}
+.bar .fill{height:100%;background:var(--accent)}
+/* Backup buttons, as in Hangul Quiz; scoped so .fill cannot clash with the progress bar. */
+#statsBackup,#chBackup{gap:8px}
+#statsBackup .two,#chBackup .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#statsBackup .outline,#chBackup .outline{height:50px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:16px;font-weight:600}
+#statsBackup .fill,#chBackup .fill{height:50px;border:0;border-radius:14px;background:var(--accent);color:var(--card);font-size:16px;font-weight:600}
+#statsBackup .fill:disabled,#chBackup .fill:disabled{opacity:.5}
+/* The profiles in a chosen backup file: the look of the Word order buttons, with a tick box at the left. */
+.pick{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:12px;align-items:center;overflow-wrap:anywhere;cursor:pointer}
+.pick input{grid-row:1/4;width:22px;height:22px;margin:0;accent-color:var(--accent);cursor:inherit}
+#backupMsg,#chBackupMsg{overflow-wrap:anywhere}
+.pick b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.pick:has(:checked){border:2px solid var(--accent);background:var(--accent-soft)}
+.pick:has(:disabled){opacity:.5;cursor:default}
+.qword{min-height:180px;display:flex;align-items:center;justify-content:center;padding:24px 20px;text-align:center}
+.qword .ko{font-size:44px;font-weight:700;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
+.answer{display:flex;flex-direction:column;gap:10px}
+.answer input{height:56px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:0 16px;font-size:20px;color:var(--ink)}
+.answer input:focus{outline:none;border:2px solid var(--accent)}
+.answer input:read-only{color:var(--muted)}
+.primary[hidden]{display:none}
+/* Result view, as in Hangul Quiz. A row stacks Korean, romanisation and what was typed,
+   because sentences are longer than Hangul Quiz's single letters. */
+h2{margin:0;font-size:28px;font-weight:700}
+.muted{color:var(--muted)}
+.actions{display:flex;flex-direction:column;gap:10px}
+.score{padding:28px 24px;display:flex;align-items:center;justify-content:space-between}
+.score b{font-size:52px;line-height:1;color:var(--accent)}
+.list{display:flex;flex-direction:column}
+.row{display:flex;flex-direction:column;gap:4px;padding:12px 18px;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+.row:last-child{border-bottom:0}
+.row .ko{font-size:22px;font-weight:700;line-height:1.3;word-break:keep-all}
+.row .r{font-size:17px;font-weight:600}
+.row .r .w{white-space:nowrap}
+.row .p{font-size:14px;color:var(--bad);white-space:pre-wrap}
+.row .p .w{white-space:nowrap}
+.row .d{font-size:16px;font-weight:600}
+.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nav .secondary{height:58px}
+/* Statistics view: a table with a row per item. Columns: Item | Tested | Right. The first cell holds the
+   Korean (breaks only between words), the romanisation below it, and in Quiz the step and the next date. */
+.table{overflow:hidden}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px;gap:8px;padding:10px 16px;align-items:center;border-bottom:1px solid var(--rule)}
+.trow:last-child{border-bottom:0}
+.thead{font-size:12px;font-weight:600;color:var(--muted)}
+.trow .ph{min-width:0}
+.trow .ph .ko{display:block;font-size:18px;font-weight:700;line-height:1.35;word-break:keep-all}
+.trow .ph .r{display:block;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+/* A word stays on one line, unless it alone is wider than the cell. */
+.trow .ph .r .w{display:inline-block;max-width:100%}
+.trow .ph .plan{display:block;margin-top:2px;font-size:13px;font-weight:600;color:var(--accent)}
+.num{text-align:right;font-size:15px}
+/* Dataset view: the Statistics table look with a heading per pack and two columns: Korean with the
+   romanisation under it, and English. */
+#dsTable .trow{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}
+#dsTable .trow>span{min-width:0;overflow-wrap:anywhere}
+#dsTable .trow .en{font-size:15px}
+#dsTable .pack{grid-template-columns:minmax(0,1fr);background:var(--accent-soft)}
+#dsTable h3{margin:0;font-size:15px;font-weight:700;color:var(--accent)}
+.low{color:var(--bad);font-weight:700}
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+  padding:6px 12px calc(env(safe-area-inset-bottom) + 6px)}
+.tabbar div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tabbar button{height:52px;border:0;border-radius:12px;background:transparent;font-size:16px;font-weight:600;color:var(--muted)}
+.tabbar button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent);font-weight:700}
+
+/* ========== Rules and Learn ========== */
+.rules{display:flex;flex-direction:column;gap:14px}
+/* Lines break only between words, as in Korean writing with spaces, and where the Excel has a line break. */
+.rule{padding:18px;display:flex;flex-direction:column;gap:6px;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+.rule>*{margin:0}
+.rule-pack{font-size:15px;font-weight:700;color:var(--accent)}
+.rule-pattern{font-size:19px;font-weight:700;line-height:1.35}
+.rule-meaning{font-size:16px;color:var(--muted);line-height:1.4}
+.rule-text{margin-top:6px;font-size:16px;line-height:1.6}
+/* The text sizes and min-height fit the longest back (K0189: 17 syllables, 59 characters of romanisation), so the
+   card keeps one height on both sides and from card to card, and the buttons below never move. */
+.big{width:100%;border:0;color:var(--ink);min-height:384px;background:var(--card);border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px}
+.face{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-width:100%;word-break:keep-all;overflow-wrap:anywhere}
+.face[hidden],.face [hidden]{display:none}
+.face .en{font-size:30px;font-weight:700;line-height:1.3}
+.face .ko{font-size:34px;font-weight:700;line-height:1.25}
+.face .rom{font-size:22px;font-weight:700;line-height:1.3;color:var(--accent)}
+.face .say{font-size:17px;line-height:1.35;color:var(--muted)}
+/* A word stays on one line, unless it alone is wider than the card. */
+.face .w{display:inline-block;max-width:100%}
+
+/* ========== Quiz ========== */
+/* The card with the number to do today. */
+.today{padding:22px 24px;display:flex;flex-direction:column;gap:4px}
+.today[hidden]{display:none}
+.today b{font-size:52px;line-height:1;color:var(--accent)}
+.today b.text{font-size:24px;line-height:1.3}
+#choice button[hidden]{display:none}
+/* Question view. The heading of the tab makes room for the tiles, so that a question needs no scrolling. */
+#choice:has(#choiceRun:not([hidden])) > h1{display:none}
+#choiceRun{gap:10px}
+#choiceRun .bar .fill{transition:width .2s}
+#choiceRun .qword{min-height:104px;padding:10px 20px}
+#chWord{font-size:26px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+#chWord.ko{font-size:40px;line-height:1.2}
+#chWord.long{font-size:28px;line-height:1.3}
+.opts{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.opts[hidden]{display:none}
+.opt{min-height:56px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 12px;color:var(--ink)}
+.opt b{font-size:19px;font-weight:600;overflow-wrap:anywhere}
+.opt .ko{font-size:20px;word-break:keep-all}
+.opt.ok{border:2px solid var(--ok);background:var(--ok-soft)}.opt.ok b{color:var(--ok)}
+.opt.bad{border:2px solid var(--bad);background:var(--bad-soft)}.opt.bad b{color:var(--bad)}
+/* Step 3: the answer line above the tiles. An unseen copy of all tiles gives the line the room of all of them,
+   so the tiles below it never move. Words differ in width, so another order can need another row: three rows
+   are enough for every sentence of the course. */
+.pieces{display:flex;flex-wrap:wrap;gap:6px 8px}
+.piece{height:44px;min-width:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;color:var(--ink);font-size:20px;font-weight:600;white-space:nowrap}
+.piece.gone{background:transparent;border-style:dashed;cursor:default}
+.piece.gone span{visibility:hidden}
+.pieces[hidden],#chLineBox[hidden]{display:none}
+#chTray{justify-content:center}
+#chLineBox{display:grid;padding-bottom:6px;border-bottom:2px solid var(--line)}
+#chLineBox .pieces{grid-area:1/1;align-content:flex-start}
+#chRoom{visibility:hidden}
+#chRoom.words{min-height:144px}
+#chLine .piece{padding:0 8px}
+#chLine[data-result] .piece{cursor:default}
+#chLine[data-result="correct"] .piece{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+#chLine[data-result="wrong"] .piece{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+/* The word Correct or Wrong, the Korean and its romanisation after an answer. The Korean is the right one also after
+   a mistake, so it is always green, as the right option is; only the word and the box are orange then. */
+#chAnswer{border-radius:14px;padding:10px 16px;display:flex;flex-direction:column;gap:2px;text-align:center;overflow-wrap:anywhere}
+#chAnswer[hidden]{display:none}
+#chAnswer .result{font-size:16px;font-weight:700;line-height:1.2}
+#chAnswer .ko{font-size:22px;font-weight:700;line-height:1.3;word-break:keep-all}
+#chAnswer .r{font-size:16px;font-weight:600}
+#chAnswer .r .w{white-space:nowrap}
+#chAnswer{color:var(--ok)}
+#chAnswer[data-result="correct"]{background:var(--ok-soft)}
+#chAnswer[data-result="wrong"]{background:var(--bad-soft)}
+#chAnswer[data-result="wrong"] .result{color:var(--bad)}
+#chMissed .p .ko{font-size:16px}
+/* Only for a screen reader: the answer so far and the results. */
+#chSay{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ========== Test ========== */
+/* Lower than the card in Quiz: with the longest sentence as the right answer, Next still stands above the tab bar. */
+#quizRun .qword{min-height:120px;padding:16px 20px}
+#quizWord{font-size:24px;font-weight:700;line-height:1.3;overflow-wrap:anywhere;min-width:0}
+#quizNote{color:var(--bad);text-align:center}
+.feedback{padding:18px 20px;display:flex;flex-direction:column;gap:8px;text-align:center}
+.feedback[hidden]{display:none}
+.feedback .result{font-size:19px;font-weight:700}
+.feedback .ko{font-size:26px;font-weight:700;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.feedback .rom{font-size:19px;font-weight:600;overflow-wrap:anywhere}
+.feedback .rom .w{white-space:nowrap}
+.feedback[data-result="correct"]{background:var(--ok-soft)}
+.feedback[data-result="correct"] .result,.feedback[data-result="correct"] .rom{color:var(--ok)}
+.feedback[data-result="wrong"]{background:var(--bad-soft)}
+.feedback[data-result="wrong"] .result,.feedback[data-result="wrong"] .rom{color:var(--bad)}
+/* What was typed, in the list of mistakes: Hangul as large as the words around it. */
+#quizMissed .p .ko{font-size:inherit;font-weight:inherit;line-height:inherit}
+</style>
+</head>
+<body>
+
+<main class="screen">
+  <header style="display:flex;flex-direction:column;gap:6px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <div class="ko" lang="ko" style="font-size:44px;font-weight:700;color:var(--accent);line-height:1;flex:none">한글</div>
+      <button type="button" class="secondary" id="profileBtn" style="padding:0 18px;min-width:0;margin-left:auto"><span></span></button>
+      <button type="button" class="secondary" id="datasetBtn" style="padding:0 18px" disabled>Dataset</button>
+    </div>
+    <p class="note" id="countLine">Loading items…</p>
+  </header>
+  <div id="loadError" class="error" role="alert" hidden></div>
+
+  <!-- ========== Rules ========== -->
+  <section class="panel" id="rules" role="tabpanel" aria-labelledby="tabRules">
+    <h1>Rules</h1>
+    <div class="card empty" id="rulesInfo">Loading rules…</div>
+    <div class="rules" id="rulesList"></div>
+    <div id="rulesError" class="error" role="alert" hidden></div>
+  </section>
+
+  <!-- ========== Learn ========== -->
+  <section class="panel" id="learn" role="tabpanel" aria-labelledby="tabLearn" hidden>
+    <h1>Learn</h1>
+    <div class="panel" id="learnSetup">
+      <div class="block">
+        <span class="label">Packs</span>
+        <div class="chips" data-setting="packs"></div>
+      </div>
+      <div class="block">
+        <span class="label">Word order</span>
+        <div class="modes" data-setting="mode">
+          <button type="button" class="mode" data-mode="random"><b>Random</b><span>Any order</span></button>
+          <button type="button" class="mode" data-mode="least"><b>Least tested</b><span>Shown the fewest times first</span></button>
+          <button type="button" class="mode" data-mode="failed"><b>Most failed</b><span>Highest share of failures first</span></button>
+        </div>
+      </div>
+      <button type="button" class="primary" id="learnStart" disabled>Start</button>
+    </div>
+    <div class="panel" id="learnDeck" hidden>
+      <p class="note" id="learnCounter"></p>
+      <button type="button" class="big" id="learnCard">
+        <span class="face" id="learnFront">
+          <span class="en" id="learnEn"></span>
+        </span>
+        <span class="face" id="learnBack" hidden>
+          <span class="ko" lang="ko" id="learnKo"></span>
+          <span class="rom" id="learnRom"></span>
+          <span class="say" id="learnSay"></span>
+        </span>
+      </button>
+      <div class="nav">
+        <button type="button" class="secondary" id="learnPrev">Previous</button>
+        <button type="button" class="primary" id="learnNext">Next</button>
+      </div>
+      <button type="button" class="secondary" id="learnEnd">End</button>
+    </div>
+  </section>
+
+  <!-- ========== Quiz (internal ids use choice) ========== -->
+  <section class="panel" id="choice" role="tabpanel" aria-labelledby="tabChoice" hidden>
+    <h1>Quiz</h1>
+    <p id="chSay" role="status"></p>
+    <!-- Start view: the app chooses the items, so there is nothing to set. The number tiles count the Quiz statistics. -->
+    <div class="panel" id="choiceSetup">
+    <div class="tiles">
+      <div class="tile"><b id="chSessions">0</b><span>Sessions</span></div>
+      <div class="tile"><b id="chAccuracy">–</b><span>Accuracy</span></div>
+      <div class="tile"><b id="chUntested">0</b><span>Never tested</span></div>
+    </div>
+    <div class="card today" id="chToday" hidden>
+      <span class="label" id="chTodayLabel">To do today</span>
+      <b id="chLeft"></b>
+      <span class="muted" id="chPlan"></span>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" id="choiceStart" disabled>Start quiz</button>
+      <button type="button" class="primary practise" hidden>Practise more</button>
+      <button type="button" class="secondary" id="choiceStatsBtn">Statistics and backup</button>
+    </div>
+    </div>
+    <!-- Question view: options at steps 1 and 2, the answer line and the tiles at step 3 -->
+    <div class="panel" id="choiceRun" hidden>
+      <div class="topbar">
+        <button type="button" class="iconbtn" id="choiceQuit" aria-label="Quit quiz">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <span class="muted" style="font-size:14px;font-weight:600" id="chMode"></span>
+        <span style="font-size:16px;font-weight:700" id="chCount"></span>
+      </div>
+      <div class="bar"><div class="fill" id="chBar" style="width:0"></div></div>
+      <div class="card qword"><span id="chWord"></span></div>
+      <div class="opts" id="chOpts"></div>
+      <div id="chLineBox">
+        <div class="pieces" id="chRoom" aria-hidden="true"></div>
+        <div class="pieces" id="chLine" role="group" aria-label="Your answer"></div>
+      </div>
+      <div class="pieces" id="chTray" role="group" aria-label="Tiles"></div>
+      <div id="chAnswer" hidden></div>
+      <button type="button" class="primary" id="chCheck">Check</button>
+      <button type="button" class="primary" id="choiceNext" hidden>Next</button>
+    </div>
+    <!-- Result view, as Hangul Quiz's result screen; the meta line is the heading, as in the Test result -->
+    <div class="panel" id="choiceResult" hidden>
+      <span class="muted" style="font-size:14px;font-weight:600" id="chMeta"></span>
+      <div class="card score">
+        <div style="display:flex;flex-direction:column;gap:4px"><b id="chScore"></b><span class="muted" style="font-size:15px">correct</span></div>
+        <span style="font-size:32px;font-weight:700" id="chPct"></span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <span class="label">Missed this time</span>
+        <div class="card list" id="chMissed"></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="choiceAgain">Continue</button>
+        <button type="button" class="primary practise" hidden>Practise more</button>
+        <button type="button" class="secondary" id="choiceBack">Back</button>
+      </div>
+    </div>
+    <!-- Statistics view, as the Test one; filled from the Quiz statistics -->
+    <div class="panel" id="choiceStats" hidden>
+      <div class="topbar" style="justify-content:flex-start">
+        <button type="button" class="iconbtn" id="chStatsBack" aria-label="Back to quiz">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <h2 style="font-size:26px">Statistics</h2>
+      </div>
+      <div class="block" id="chBackup">
+        <span class="label">Backup</span>
+        <p class="note">One file holds all profiles.</p>
+        <div class="two">
+          <button type="button" class="fill" id="chExportBtn">Export stats</button>
+          <button type="button" class="outline" id="chImportBtn">Import stats</button>
+        </div>
+        <input type="file" id="chImportFile" accept=".json,application/json" hidden>
+        <div class="block" id="chImportList" role="group" aria-label="Profiles in the backup" hidden></div>
+        <p class="note" id="chBackupMsg" hidden></p>
+      </div>
+      <span class="label" id="chPastHead">Past quizzes</span>
+      <div class="card list" id="chPast"></div>
+      <div id="chStatsHead" style="display:flex;justify-content:space-between;align-items:baseline">
+        <span class="label">Per item</span>
+        <span class="muted" style="font-size:13px">Most failed first</span>
+      </div>
+      <div class="card table" id="chTable"></div>
+    </div>
+  </section>
+
+  <!-- ========== Test (internal ids keep the name quiz) ========== -->
+  <section class="panel" id="quiz" role="tabpanel" aria-labelledby="tabQuiz" hidden>
+    <h1>Test</h1>
+    <div class="panel" id="quizSetup">
+    <div class="tiles">
+      <div class="tile"><b id="tSessions">0</b><span>Sessions</span></div>
+      <div class="tile"><b id="tAccuracy">–</b><span>Accuracy</span></div>
+      <div class="tile"><b id="tUntested">0</b><span>Never tested</span></div>
+    </div>
+    <div class="block">
+      <span class="label">Packs</span>
+      <div class="chips" data-setting="packs"></div>
+    </div>
+    <div class="block">
+      <span class="label">Questions</span>
+      <div class="seg" data-setting="length">
+        <button type="button" data-len="10">10</button>
+        <button type="button" data-len="20">20</button>
+        <button type="button" data-len="50">50</button>
+      </div>
+    </div>
+    <div class="block">
+      <span class="label">Word order</span>
+      <div class="modes" data-setting="mode">
+        <button type="button" class="mode" data-mode="random"><b>Random</b><span>Any order</span></button>
+        <button type="button" class="mode" data-mode="least"><b>Least tested</b><span>Shown the fewest times first</span></button>
+        <button type="button" class="mode" data-mode="failed"><b>Most failed</b><span>Highest share of failures first</span></button>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" id="quizStart" disabled>Start test</button>
+      <button type="button" class="secondary" id="statsBtn">Statistics and backup</button>
+    </div>
+    </div>
+    <div class="panel" id="quizRun" hidden>
+      <div class="topbar">
+        <button type="button" class="iconbtn" id="quizQuit" aria-label="Quit test">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <p class="note" id="quizCounter"></p>
+      </div>
+      <div class="bar" id="quizBar" role="progressbar" aria-label="Progress" aria-valuemin="0"><div class="fill"></div></div>
+      <div class="card qword"><span id="quizWord"></span></div>
+      <div class="card feedback" id="quizFeedback" hidden>
+        <span class="result" data-field="label"></span>
+        <span class="ko" lang="ko" data-field="korean"></span>
+        <span class="rom" data-field="syl"></span>
+      </div>
+      <form class="answer" id="quizForm" novalidate>
+        <input type="text" id="quizAnswer" class="ko" lang="ko" aria-label="Answer in Korean" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false">
+        <p class="note" id="quizNote" role="alert" hidden>Type the answer in Hangul.</p>
+        <button type="submit" class="primary" id="quizNext">Next</button>
+      </form>
+    </div>
+    <div class="panel" id="quizResult" hidden>
+      <span class="muted" style="font-size:14px;font-weight:600" id="quizMeta"></span>
+      <div class="card score">
+        <div style="display:flex;flex-direction:column;gap:4px"><b id="quizScore"></b><span class="muted" style="font-size:15px">correct</span></div>
+        <span style="font-size:32px;font-weight:700" id="quizPct"></span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <span class="label">Missed this time</span>
+        <div class="card list" id="quizMissed"></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="quizAgain">New test</button>
+        <button type="button" class="secondary" id="quizBack">Back</button>
+      </div>
+    </div>
+    <!-- Statistics view, as in Hangul Quiz -->
+    <div class="panel" id="quizStats" hidden>
+      <div class="topbar" style="justify-content:flex-start">
+        <button type="button" class="iconbtn" id="statsBack" aria-label="Back to test">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <h2 style="font-size:26px">Statistics</h2>
+      </div>
+      <!-- Backup block, as in Hangul Quiz. -->
+      <div class="block" id="statsBackup">
+        <span class="label">Backup</span>
+        <p class="note">One file holds all profiles.</p>
+        <div class="two">
+          <button type="button" class="fill" id="exportBtn">Export stats</button>
+          <button type="button" class="outline" id="importBtn">Import stats</button>
+        </div>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+        <div class="block" id="importList" role="group" aria-label="Profiles in the backup" hidden></div>
+        <p class="note" id="backupMsg" hidden></p>
+      </div>
+      <span class="label" id="pastHead">Past tests</span>
+      <div class="card list" id="sPast"></div>
+      <div id="statsHead" style="display:flex;justify-content:space-between;align-items:baseline">
+        <span class="label">Per item</span>
+        <span class="muted" style="font-size:13px">Most failed first</span>
+      </div>
+      <div class="card table" id="sTable"></div>
+    </div>
+  </section>
+
+  <!-- ========== Screens ========== Dataset: every loaded item, shown in place of the tab panel; the tab bar stays visible -->
+  <section class="panel" id="dataset" hidden>
+    <div class="topbar" style="justify-content:flex-start">
+      <button type="button" class="iconbtn" id="datasetBack" aria-label="Back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h2 style="font-size:26px">Dataset</h2>
+    </div>
+    <div class="card table" id="dsTable" role="table" aria-label="Dataset"></div>
+  </section>
+
+  <!-- Profiles: one row per profile, shown in place of the tab panel like Dataset -->
+  <section class="panel" id="profiles" hidden>
+    <div class="topbar" style="justify-content:flex-start">
+      <button type="button" class="iconbtn" id="profilesBack" aria-label="Back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h2 style="font-size:26px">Profiles</h2>
+    </div>
+    <div class="modes" id="profileList"></div>
+    <div class="block">
+      <span class="label">Add a profile</span>
+      <div class="modes" id="addList"></div>
+      <p class="note" id="addNote">Loading…</p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" role="tablist" aria-label="Sections">
+  <div>
+    <button type="button" role="tab" id="tabRules" data-tab="rules" aria-controls="rules" aria-selected="true">Rules</button>
+    <button type="button" role="tab" id="tabLearn" data-tab="learn" aria-controls="learn" aria-selected="false">Learn</button>
+    <button type="button" role="tab" id="tabChoice" data-tab="choice" aria-controls="choice" aria-selected="false">Quiz</button>
+    <button type="button" role="tab" id="tabQuiz" data-tab="quiz" aria-controls="quiz" aria-selected="false">Test</button>
+  </div>
+</nav>
+
+<script>
+(function () {
+  'use strict';
+  // The other Korean apps have their own keys on the same web address; this app never touches them.
+  var KEY = 'hangulMemory.v1';
+  var TABS = ['rules', 'learn', 'choice', 'quiz'];
+  var MODES = ['random', 'least', 'failed'];
+  // Mode names as shown on the Word order buttons.
+  var MODE_NAMES = { random: 'Random', least: 'Least tested', failed: 'Most failed' };
+  var LENGTHS = [10, 20, 50];
+  // The profiles an empty app starts with.
+  var FIRST = [{ id: 'course', name: 'Course' }];
+  // store is the whole saved object; data is always the current profile inside it. Both are loaded at the
+  // boot, because the repairs need the dates of window.plan.
+  var store, data;
+  // Each profile's list of items, or the text of its loading error, by profile id; items is always
+  // the current profile's list, empty until it has loaded.
+  var lists = Object.create(null), listErrors = Object.create(null);
+  var items = [];
+  var rules = [];
+
+  // ---------- storage ----------
+  // newDay: the day on which new items were last given in Quiz, and how many; no date before the first.
+  // The statistics have no prototype, so every ID is only a name in them.
+  function blank() {
+    return { stats: Object.create(null), sessions: [], choiceStats: Object.create(null), choiceSessions: [],
+      newDay: { date: '', count: 0 }, settings: { length: 20, mode: 'least', packs: [] } };
+  }
+  function isObject(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+  function isNumber(v) { return typeof v === 'number' && isFinite(v); }
+  // Whether v is a day that exists, written YYYY-MM-DD.
+  function isDay(v) {
+    return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && window.plan.addDays(v, 0) === v;
+  }
+  // A copy of the statistics of one item with its damaged values repaired. inQuiz: also its place in the daily plan.
+  function cleanItem(item, inQuiz) {
+    var s = Object.assign({}, item);
+    ['shown', 'correct', 'wrong'].forEach(function (k) { if (!isNumber(s[k])) s[k] = 0; });
+    if (inQuiz) {
+      if ([1, 2, 3].indexOf(s.step) === -1) s.step = 1;
+      if ([0, 1, 2, 3, 4, 5].indexOf(s.stage) === -1) s.stage = 0;
+      if (!isDay(s.due)) s.due = window.plan.today(Date.now());
+    }
+    return s;
+  }
+  // Each item is repaired on its own; one that is not an object is dropped.
+  function cleanStats(stats, inQuiz) {
+    var out = Object.create(null);
+    Object.keys(stats).forEach(function (id) { if (isObject(stats[id])) out[id] = cleanItem(stats[id], inQuiz); });
+    return out;
+  }
+  // Repairs damaged values in a stored or imported profile. Each field is repaired on its own: a missing or
+  // damaged one starts empty and never costs another one its data.
+  // Missing or damaged settings are taken from fallback (defaults on load, the replaced profile's settings on import).
+  function clean(d, fallback) {
+    d.stats = cleanStats(isObject(d.stats) ? d.stats : {}, false);
+    d.choiceStats = cleanStats(isObject(d.choiceStats) ? d.choiceStats : {}, true);
+    if (!Array.isArray(d.sessions)) d.sessions = [];
+    if (!Array.isArray(d.choiceSessions)) d.choiceSessions = [];
+    d.newDay = isObject(d.newDay) && isDay(d.newDay.date) ? { date: d.newDay.date, count: isNumber(d.newDay.count) ? d.newDay.count : 0 } : blank().newDay;
+    var set = isObject(d.settings) ? d.settings : fallback;
+    d.settings = { length: LENGTHS.indexOf(set.length) === -1 ? fallback.length : set.length,
+      mode: MODES.indexOf(set.mode) === -1 ? fallback.mode : set.mode,
+      packs: Array.isArray(set.packs) ? set.packs.filter(isNumber) : [] };
+    return d;
+  }
+  // Repairs each stored profile on its own: one that is not an object starts empty. A profile
+  // whose id is damaged takes the first starting profile that is not in the list, and is dropped when there is none.
+  function cleanProfiles(list) {
+    function named(id) { return FIRST.filter(function (f) { return f.id === id; })[0]; }
+    var ids = list.map(function (p) { return isObject(p) ? p.id : null; });
+    var spare = FIRST.filter(function (f) { return ids.indexOf(f.id) === -1; });
+    return list.map(function (p, i) {
+      var id = ids[i], name = isObject(p) ? p.name : null;
+      if (typeof id !== 'string' || !id) id = spare.length ? spare.shift().id : null;
+      if (!id) return null;
+      if (typeof name !== 'string' || !name) name = named(id) ? named(id).name : id;
+      return Object.assign({}, clean(isObject(p) ? p : {}, blank().settings), { id: id, name: name });
+    }).filter(Boolean);
+  }
+  // With no profile stored, the app starts with an empty Course.
+  function load() {
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    if (!isObject(d) || !Array.isArray(d.profiles) || !d.profiles.length) d = { profiles: [FIRST[0]] };
+    var profiles = cleanProfiles(d.profiles);
+    var known = profiles.some(function (p) { return p.id === d.current; });
+    return { version: 1, current: known ? d.current : profiles[0].id, profiles: profiles };
+  }
+  // True when it was saved.
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); return true; } catch (e) { return false; } }
+
+  // ---------- CSV ----------
+  function parseCSV(text) {
+    var rows = [], row = [], cell = '', q = false;
+    text = text.replace(/^\uFEFF/, '');
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else cell += ch;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+  // The rows of a dataset as items: {id, pack (a number, 0 when there is none), type, korean, romanisation, syllables,
+  // pronunciation, english, category, notWith, notTiles (both lists)}. Rows without ID, Korean or English and
+  // repeated IDs are skipped. Every other column may be missing, because an old file can come with a new app.
+  // file is the file's name, for the error.
+  function toItems(rows, file) {
+    var head = (rows[0] || []).map(function (h) { return h.trim().toLowerCase(); });
+    if (['id', 'korean', 'english'].some(function (h) { return head.indexOf(h) === -1; })) {
+      throw new Error(file + ' needs the columns ID, Korean and English.');
+    }
+    var seen = Object.create(null), out = [];
+    rows.slice(1).forEach(function (r) {
+      function cell(name) { return (r[head.indexOf(name)] || '').trim(); }
+      function list(name) { return cell(name).split(/\s+/).filter(Boolean); }
+      var id = cell('id'), pack = cell('pack');
+      if (!id || !cell('korean') || !cell('english') || seen[id]) return;
+      seen[id] = true;
+      out.push({ id: id, pack: /^\d+$/.test(pack) ? +pack : 0, type: cell('type'), korean: cell('korean'),
+        romanisation: cell('romanisation'), syllables: cell('romanisation (syllables)') || cell('romanisation'),
+        pronunciation: cell('pronunciation (polish)'), english: cell('english'), category: cell('category'),
+        notWith: list('not with'), notTiles: list('not tiles') });
+    });
+    return out;
+  }
+  // Brings the Korean text in the statistics of profile p up to date with its dataset. True when one was changed.
+  function updateKorean(p) {
+    var changed = false;
+    (lists[p.id] || []).forEach(function (item) {
+      [p.stats, p.choiceStats].forEach(function (stats) {
+        if (stats[item.id] && stats[item.id].korean !== item.korean) { stats[item.id].korean = item.korean; changed = true; }
+      });
+    });
+    return changed;
+  }
+
+  // ========== shared by all tabs ==========
+  // The element with this id; all gives a list of the elements that fit a selector.
+  function $(id) { return document.getElementById(id); }
+  function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+  // Any text as page code: always for values from files, storage and typing.
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+  // A Korean text as page code, escaped and marked as Korean.
+  function koText(text) { return '<span class="ko" lang="ko">' + esc(text) + '</span>'; }
+  // A romanisation as page code: each word is its own element, so a line only breaks between words.
+  function romWords(text) {
+    return String(text || '').split(' ').map(function (part) {
+      return '<span class="w">' + esc(part) + '</span>';
+    }).join(' ');
+  }
+  // A mixed text as page code: escaped, with each run of Hangul marked as Korean.
+  function markKorean(text) {
+    return esc(text).replace(/[ᄀ-ᇿ㄰-㆏가-힣]+/g, function (run) {
+      return '<span class="ko" lang="ko">' + run + '</span>';
+    });
+  }
+  // An item's Korean with its romanisation by syllables under it, as page code for a row of a list or a table.
+  function koWithRom(item) { return koText(item.korean) + '<span class="r">' + romWords(item.syllables) + '</span>'; }
+  // "1 item", "10 items".
+  function itemsText(n) { return n + (n === 1 ? ' item' : ' items'); }
+  // Today's items of the current profile, in the order in which Quiz asks them.
+  function todayItems() { return window.plan.todayList(items, data, Date.now(), Math.random); }
+  // The line under the header, "10 items · 5 to do today", worked out again at each call.
+  function renderCountLine() {
+    var list = lists[store.current], today = todayItems(), left = today.length;
+    $('countLine').textContent = !list ? (listErrors[store.current] ? '' : 'Loading items…') : !list.length ? 'No items yet'
+      : itemsText(list.length) + ' · ' + (left ? left + ' to do today' : 'done for today');
+    renderToday(list, today);
+  }
+  // Records one Quiz answer by the rules of the daily plan and saves at once. right is true or false.
+  function answerQuiz(item, right) { window.plan.answer(data, item, right, Date.now()); save(); }
+  // Records one Test answer and saves at once: only the counts, never step, stage, due or newDay.
+  function answerTest(item, right) {
+    var s = data.stats[item.id] = cleanItem(data.stats[item.id], false);
+    s.korean = item.korean;
+    s.shown++;
+    s[right ? 'correct' : 'wrong']++;
+    s.last = new Date().toISOString();
+    save();
+  }
+
+  // The pack chooser: an element with data-setting="packs" gets the buttons All, Pack 1, Pack 2 and so on. The
+  // choice is settings.packs, shared by the tabs; [] means All.
+  function packs() {
+    var found = items.map(function (i) { return i.pack; }).filter(Boolean);
+    return Array.from(new Set(found)).sort(function (a, b) { return a - b; });
+  }
+  // Drops ticked packs that are no longer in the current profile's dataset; all ticked means All.
+  function cleanPacks() {
+    var known = packs(), ticked = known.filter(function (n) { return data.settings.packs.indexOf(n) !== -1; });
+    data.settings.packs = ticked.length === known.length ? [] : ticked;
+  }
+  var TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  function renderPacks() {
+    var ticked = data.settings.packs;
+    var html = '<button type="button" class="chip" data-pack="" aria-pressed="' + !ticked.length + '">' + TICK + 'All</button>' +
+      packs().map(function (n) {
+        return '<button type="button" class="chip" data-pack="' + n + '" aria-pressed="' + (ticked.indexOf(n) !== -1) + '">' + TICK + 'Pack ' + n + '</button>';
+      }).join('');
+    all('[data-setting="packs"]').forEach(function (el) { el.innerHTML = html; });
+  }
+  all('[data-setting="packs"]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var n = +b.dataset.pack, ticked = data.settings.packs;
+      data.settings.packs = !n ? [] : ticked.indexOf(n) === -1 ? ticked.concat([n]) : ticked.filter(function (x) { return x !== n; });
+      cleanPacks(); save(); renderSettings();
+    });
+  });
+  // Draws the buttons for the packs, the question count and the word order wherever they are.
+  function renderSettings() {
+    renderPacks();
+    all('[data-setting="mode"] button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.mode === data.settings.mode));
+    });
+    all('[data-setting="length"] button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.len === data.settings.length));
+    });
+  }
+  all('[data-setting="length"]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      data.settings.length = +b.dataset.len; save(); renderSettings();
+    });
+  });
+  all('[data-setting="mode"]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      data.settings.mode = b.dataset.mode; save(); renderSettings();
+    });
+  });
+
+  // A shuffled copy of a list.
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  // The items of the packs in settings.packs (all when it is empty), in the order of settings.mode, by these statistics.
+  // random: shuffled. least: fewest shown first, ties shuffled. failed: items with at least one
+  // mistake first, highest share of mistakes first, then the rest by fewest shown.
+  function orderItems(list, settings, stats) {
+    function st(i) { var s = stats[i.id] || {}; return { shown: s.shown || 0, wrong: s.wrong || 0 }; }
+    var pool = shuffle(settings.packs.length ? list.filter(function (i) { return settings.packs.indexOf(i.pack) !== -1; }) : list);
+    function byShown(a, b) { return st(a).shown - st(b).shown; }
+    if (settings.mode === 'least') return pool.sort(byShown);
+    if (settings.mode === 'failed') {
+      var failed = pool.filter(function (i) { return st(i).wrong > 0; });
+      var rest = pool.filter(function (i) { return st(i).wrong === 0; });
+      function share(x) { return x.wrong / Math.max(x.shown, x.wrong, 1); }
+      failed.sort(function (a, b) { return share(st(b)) - share(st(a)); });
+      return failed.concat(rest.sort(byShown));
+    }
+    return pool;
+  }
+  // For the tests.
+  window.currentItems = function () { return items; };
+  window.orderItems = orderItems;
+  // ========== end of shared by all tabs ==========
+
+  // ========== Rules and Learn ==========
+  // One card for each explanation in rules.json, newest pack first: the pack, its pattern, what it means and the
+  // explanation. An entry without a pack number or an explanation, for example one of an old file, has no card.
+  function renderRules() {
+    var known = rules.filter(function (r) { return r && r.pack > 0 && r.explanation; });
+    known.sort(function (a, b) { return b.pack - a.pack; });
+    $('rulesList').innerHTML = known.map(function (r) {
+      return '<article class="card rule"><h2 class="rule-pack">Pack ' + esc(r.pack) + '</h2>' +
+        (r.pattern ? '<p class="rule-pattern">' + markKorean(r.pattern) + '</p>' : '') +
+        (r.meaning ? '<p class="rule-meaning">' + markKorean(r.meaning) + '</p>' : '') +
+        '<p class="rule-text">' + markKorean(r.explanation) + '</p></article>';
+    }).join('');
+    $('rulesInfo').textContent = 'No packs yet.';
+    $('rulesInfo').hidden = known.length > 0;
+  }
+
+  // ---------- learn ----------
+  // The deck is every item of the chosen packs, in the chosen order (no count limit).
+  var deck = [], pos = 0;
+  function showCard() {
+    var item = deck[pos];
+    $('learnCounter').textContent = (pos + 1) + ' / ' + deck.length;
+    $('learnKo').textContent = item.korean;
+    $('learnEn').textContent = item.english;
+    $('learnRom').innerHTML = romWords(item.syllables);
+    $('learnRom').hidden = !item.syllables;
+    $('learnSay').innerHTML = romWords(item.pronunciation);
+    $('learnSay').hidden = !item.pronunciation;
+    $('learnFront').hidden = false;
+    $('learnBack').hidden = true;
+    $('learnPrev').disabled = pos === 0;
+    $('learnNext').textContent = pos === deck.length - 1 ? 'Done' : 'Next';
+  }
+  $('learnPrev').addEventListener('click', function () {
+    if (pos > 0) { pos--; showCard(); }
+  });
+  function endDeck() {
+    $('learnDeck').hidden = true;
+    $('learnSetup').hidden = false;
+    window.scrollTo(0, 0);
+    screenClosed();
+  }
+  // Next moves one card; on the last card it is Done and returns to the settings view.
+  $('learnNext').addEventListener('click', function () {
+    if (pos < deck.length - 1) { pos++; showCard(); screenClosed(); return; }
+    endDeck();
+  });
+  // End leaves the deck at any card and returns to the settings view, as Done does.
+  $('learnEnd').addEventListener('click', endDeck);
+  // Tapping the card switches between the front (English) and the back (Korean, romanisation by syllables, how it sounds).
+  $('learnCard').addEventListener('click', function () {
+    var back = $('learnFront').hidden;
+    $('learnFront').hidden = !back;
+    $('learnBack').hidden = back;
+  });
+  $('learnStart').addEventListener('click', function () {
+    deck = orderItems(items, data.settings, data.stats);
+    if (!deck.length) return;
+    pos = 0;
+    $('learnSetup').hidden = true;
+    $('learnDeck').hidden = false;
+    showCard();
+    // The card is now where Start was.
+    screenClosed();
+  });
+
+  // ========== Test (internal names: quiz) ==========
+  // The question list is the first settings.length items of the chosen packs (fewer if they have fewer).
+  var questions = [], qpos = 0;
+  // Per question: result = null until answered, then 'correct' or 'wrong' (one try).
+  // The result is also set as data-result on #quizRun. pending is the timer that moves on after a
+  // right answer (null when no move is waiting); after a mistake only Next or Return moves on.
+  var result = null, pending = null;
+  // For the session result: the settings this quiz used, each final {item, result, typed} in order
+  // (typed is the raw text as typed), and whether the session has been saved (so it is saved only once).
+  var quizSettings = null, answers = [], finished = false;
+  // The box is read only when Next or Return is pressed, and written only when a question appears: a Korean
+  // keyboard is still putting the last syllable together in it. before is the text that was then removed.
+  // The keyboard may put the last syllable of it into the empty box again; before is empty after a key.
+  var before = '';
+  // For 350 ms after another view or the answer appeared, a second tap or Return on what is now there does nothing.
+  var changed = -Infinity;
+  function justChanged() { changed = performance.now(); }
+  function tooSoon() { return performance.now() - changed < 350; }
+  function showQuestion() {
+    $('quizCounter').textContent = (qpos + 1) + ' / ' + questions.length;
+    var bar = $('quizBar');
+    bar.setAttribute('aria-valuenow', String(qpos + 1));
+    bar.setAttribute('aria-valuemax', String(questions.length));
+    bar.firstElementChild.style.width = ((qpos + 1) / questions.length * 100) + '%';
+    $('quizWord').textContent = questions[qpos].english;
+    before = $('quizAnswer').value;
+    $('quizAnswer').value = '';
+    result = null;
+    $('quizRun').removeAttribute('data-result');
+    $('quizFeedback').hidden = true;
+    $('quizNote').hidden = true;
+  }
+  var LABELS = { correct: 'Correct', wrong: 'Wrong' };
+  // After the answer: Correct or Wrong in colour with the Korean and its romanisation by syllables (one
+  // element per word, as in Learn). The box is not locked, because that can close the phone's keyboard.
+  function showFeedback() {
+    var rv = $('quizFeedback');
+    rv.setAttribute('data-result', result);
+    rv.querySelector('[data-field="label"]').textContent = LABELS[result];
+    rv.querySelector('[data-field="korean"]').textContent = questions[qpos].korean;
+    rv.querySelector('[data-field="syl"]').innerHTML = romWords(questions[qpos].syllables);
+    rv.hidden = false;
+    $('quizNote').hidden = true;
+    justChanged();
+  }
+  // End of the quiz: save one session (the statistics of each item were already saved per question by
+  // answerTest) and show the result view in place of the question view. Runs once per quiz.
+  function finishQuiz() {
+    if (finished || !questions.length) return;
+    finished = true;
+    var n = { correct: 0, wrong: 0 };
+    answers.forEach(function (a) { n[a.result]++; });
+    var total = answers.length;
+    data.sessions.push({ date: new Date().toISOString(), length: total, correct: n.correct, wrong: n.wrong });
+    save();
+    $('quizMeta').textContent = 'Test saved · ' + questionsText(total) + ' · ' + MODE_NAMES[quizSettings.mode];
+    $('quizScore').textContent = n.correct + ' / ' + total;
+    $('quizPct').textContent = Math.round(100 * n.correct / total) + '%';
+    // Wrong answers, in the order asked: Korean, romanisation by syllables and exactly what was typed.
+    var list = $('quizMissed');
+    list.textContent = '';
+    answers.forEach(function (a) {
+      if (a.result === 'correct') return;
+      var row = document.createElement('div'); row.className = 'row';
+      row.innerHTML = koWithRom(a.item);
+      var typed = document.createElement('span'); typed.className = 'p'; typed.innerHTML = 'you typed ' + markKorean(a.typed);
+      row.appendChild(typed); list.appendChild(row);
+    });
+    if (!list.children.length) {
+      var empty = document.createElement('div'); empty.className = 'empty'; empty.textContent = 'Nothing missed.';
+      list.appendChild(empty);
+    }
+    $('quizRun').hidden = true;
+    $('quizResult').hidden = false;
+    justChanged();
+    // It can end by itself behind another tab or a screen, which must not move.
+    if ($('quizResult').offsetParent) window.scrollTo(0, 0);
+  }
+  window.finishQuiz = finishQuiz;
+  // New quiz starts again at once with the current settings, as in Hangul Quiz.
+  $('quizAgain').addEventListener('click', function () { if (!tooSoon()) startQuiz(data.settings); });
+  // Back returns to the Quiz start view with the settings.
+  $('quizBack').addEventListener('click', function () {
+    if (tooSoon()) return;
+    justChanged();
+    $('quizResult').hidden = true;
+    $('quizSetup').hidden = false;
+    renderTiles();
+    window.scrollTo(0, 0);
+  });
+  // After the pause, or Next after a mistake: the next question, or finishQuiz after the last one.
+  function moveOn() {
+    pending = null;
+    if (!result || !questions.length) return;
+    if (qpos < questions.length - 1) { qpos++; showQuestion(); return; }
+    window.finishQuiz();
+  }
+  function stopPending() { if (pending !== null) { clearTimeout(pending); pending = null; } }
+  // Whether a typed text has at least one Hangul letter that can be seen, also a single one such as ㅏ.
+  function hasHangul(text) { return /(?!\p{Default_Ignorable_Code_Point})(?=\p{L})\p{Script=Hangul}/u.test(text); }
+  // Answer check for the current question, by the same rule as the tiles in Quiz. One try: right = correct,
+  // anything else = wrong. After a right answer the test moves on by itself after 700 ms.
+  function checkAnswer(typed) {
+    result = window.plan.sameKorean(typed, questions[qpos].korean) ? 'correct' : 'wrong';
+    $('quizRun').setAttribute('data-result', result);
+    answerTest(questions[qpos], result === 'correct');
+    answers.push({ item: questions[qpos], result: result, typed: typed });
+    showFeedback();
+    stopPending();
+    if (result === 'correct') pending = setTimeout(moveOn, 700);
+  }
+  // Next button and Return both submit the form: the answer, or after a mistake the move to the next question.
+  // An empty box does nothing. An answer without Hangul is not counted and stays, with a note.
+  $('quizForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!questions.length) return;
+    if (result) { if (result === 'wrong' && !tooSoon()) moveOn(); return; }
+    var typed = $('quizAnswer').value;
+    if (!typed.trim()) return;
+    if (!hasHangul(typed)) { $('quizNote').hidden = false; return; }
+    checkAnswer(typed);
+  });
+  // The focus stays in the box when Next is tapped, so the phone's keyboard stays open.
+  $('quizNext').addEventListener('mousedown', function (e) { e.preventDefault(); });
+  // A Return that only ends a syllable, or that repeats because the key is held down, in the box or on Next, does
+  // not submit.
+  $('quizForm').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && (e.isComposing || e.repeat)) e.preventDefault();
+  });
+  $('quizAnswer').addEventListener('keydown', function () { before = ''; });
+  $('quizAnswer').addEventListener('input', function () {
+    var text = this.value.normalize('NFC');
+    $('quizNote').hidden = true;
+    if (Array.from(text).length === 1 && before.normalize('NFC').endsWith(text)) this.value = '';
+  });
+  // Start a quiz with the given settings. They are copied, so the session records the
+  // settings this quiz used even if the shared settings change meanwhile.
+  function startQuiz(settings) {
+    var used = { length: settings.length, mode: settings.mode, packs: settings.packs.slice() };
+    var list = orderItems(items, used, data.stats).slice(0, used.length);
+    if (!list.length) return;
+    questions = list; quizSettings = used; answers = []; finished = false;
+    qpos = 0;
+    $('quizSetup').hidden = true;
+    $('quizResult').hidden = true;
+    $('quizRun').hidden = false;
+    showQuestion();
+    window.scrollTo(0, 0);
+  }
+  $('quizStart').addEventListener('click', function () { if (!tooSoon()) startQuiz(data.settings); });
+  // Ends the test, if one is running, and shows the start view without saving a session (the statistics
+  // were already saved per answer by answerTest); clearing questions makes finishQuiz a no-op.
+  // During the pause after a right answer it also cancels the pending move, so nothing advances or
+  // is saved afterwards.
+  function endQuiz() {
+    stopPending();
+    questions = []; answers = []; result = null;
+    $('quizRun').hidden = true;
+    $('quizResult').hidden = true;
+    $('quizSetup').hidden = false;
+    renderTiles();
+    window.scrollTo(0, 0);
+  }
+  // Quit asks first. Cancel changes nothing: the question, the typed text and any pending
+  // move stay as they were.
+  $('quizQuit').addEventListener('click', function () {
+    if (window.confirm('Quit this test? Answers so far stay in the statistics, but the test is not saved.')) { endQuiz(); justChanged(); }
+  });
+
+  // ---------- plan: rules of the daily plan and the questions ----------
+  // Only rules: no screen, no storage, and nothing from the code around it. Everything needed comes
+  // in as an argument. now is a moment (a Date, milliseconds or a text in UTC), random is
+  // Math.random or a stand-in, an item has its Korean in korean, its "Not with" as a list of IDs and
+  // its "Not tiles" as a list of texts.
+  window.plan = (function () {
+    var WAIT = [1, 3, 7, 14, 30]; // days until an item comes back, for stage 1 to 5
+    var NEW_A_DAY = 5, FAR = 31, HIGHEST = 3, QUESTION = 4, WRONG_TILES = 2, ROUND = 10, ROUND_MISTAKES = 5;
+    var NEVER_WRONG_TILES = ['저는', '이거']; // they can often be added to a right sentence
+    var PARTICLES = ['은', '는', '이', '가', '을', '를', '에', '에서', '로', '으로', '도', '만'];
+    var NOT_LETTERS = /[\s\p{Z}\p{P}\p{S}\p{C}\p{Default_Ignorable_Code_Point}]/gu;
+
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    // The date the phone shows at a moment, as YYYY-MM-DD.
+    function today(now) {
+      var d = new Date(now);
+      return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+    }
+    // A date plus a number of days on the calendar. In UTC every day has 24 hours.
+    function addDays(day, days) {
+      var p = day.split('-');
+      return new Date(Date.UTC(+p[0], p[1] - 1, +p[2] + days)).toISOString().slice(0, 10);
+    }
+
+    // Korean as compared: whole syllables, without spaces, signs and invisible characters.
+    function plain(text) { return String(text == null ? '' : text).normalize('NFC').replace(NOT_LETTERS, ''); }
+    // True when the typed or built Korean is the item's Korean.
+    function sameKorean(typed, korean) { return plain(typed) === plain(korean); }
+    // A shuffled copy of a list.
+    function mix(list, random) {
+      list = list.slice();
+      for (var i = list.length - 1; i > 0; i--) {
+        var j = Math.floor(random() * (i + 1)), t = list[i];
+        list[i] = list[j];
+        list[j] = t;
+      }
+      return list;
+    }
+
+    // The item's entry in the Quiz statistics, or null for a new item.
+    function entryOf(profile, item) {
+      return Object.prototype.hasOwnProperty.call(profile.choiceStats, item.id) ? profile.choiceStats[item.id] : null;
+    }
+    // True when the item was never answered in Quiz.
+    function isNew(profile, item) { return !entryOf(profile, item); }
+    // True for a due that only a wrong clock can give. It counts as due today.
+    function tooFar(entry, day) { return entry.due > addDays(day, FAR); }
+    function isDue(entry, day) { return entry.due <= day || tooFar(entry, day); }
+    function highestStep(item) { return Array.from(plain(item.korean)).length > 1 ? HIGHEST : 2; }
+    // The step at which the item is asked now, 1 to 3.
+    function stepOf(profile, item) {
+      var entry = entryOf(profile, item);
+      return entry ? Math.min(entry.step, highestStep(item)) : 1;
+    }
+    // How many new items were answered on this day. A missing or damaged count is 0.
+    function newCount(profile, day) {
+      var n = profile.newDay;
+      return n && n.date === day && typeof n.count === 'number' && n.count > 0 ? n.count : 0;
+    }
+
+    // Writes one Quiz answer into the profile. The caller saves.
+    function answer(profile, item, right, now) {
+      var day = today(now), entry = entryOf(profile, item), step = stepOf(profile, item);
+      var counts = !entry || isDue(entry, day);
+      if (!entry) {
+        profile.newDay = { date: day, count: newCount(profile, day) + 1 };
+        entry = profile.choiceStats[item.id] = { shown: 0, correct: 0, wrong: 0, step: 1, stage: 0 };
+      }
+      entry.korean = item.korean;
+      entry.shown++;
+      entry[right ? 'correct' : 'wrong']++;
+      entry.last = new Date(now).toISOString();
+      if (!right) {
+        entry.step = Math.max(1, step - 1);
+        entry.stage = 0;
+        entry.due = addDays(day, 1);
+      } else if (counts) {
+        entry.step = Math.min(highestStep(item), step + 1);
+        entry.stage = Math.min(WAIT.length, entry.stage + 1);
+        entry.due = addDays(day, WAIT[entry.stage - 1]);
+      }
+    }
+
+    // Today's items: the due ones, oldest date first, then the new ones still allowed today.
+    function todayList(items, profile, now, random) {
+      var day = today(now);
+      function date(item) { var entry = entryOf(profile, item); return tooFar(entry, day) ? day : entry.due; }
+      var due = mix(items.filter(function (i) { return !isNew(profile, i) && isDue(entryOf(profile, i), day); }), random);
+      due.sort(function (a, b) { return date(a) < date(b) ? -1 : date(a) > date(b) ? 1 : 0; });
+      var fresh = items.filter(function (i) { return isNew(profile, i); });
+      return due.concat(fresh.slice(0, Math.max(0, NEW_A_DAY - newCount(profile, day))));
+    }
+
+    // True when one of the two items names the other in its "Not with".
+    function apart(a, b) { return (a.notWith || []).indexOf(b.id) !== -1 || (b.notWith || []).indexOf(a.id) !== -1; }
+    // The first items of a list, as many as wanted, that may all stand together; null when there are not that many.
+    function together(list, wanted) {
+      if (!wanted) return [];
+      for (var k = 0; k + wanted <= list.length; k++) {
+        var rest = together(list.slice(k + 1).filter(function (i) { return !apart(i, list[k]); }), wanted - 1);
+        if (rest) return [list[k]].concat(rest);
+      }
+      return null;
+    }
+    // The item and three others, shuffled. The others are as like the item as possible.
+    function options(items, item, random) {
+      function asks(i) { return /\?\s*$/.test(i.korean); }
+      function likeness(i) { return (asks(i) === asks(item) ? 4 : 0) + (i.type === item.type ? 2 : 0) + (i.pack === item.pack ? 1 : 0); }
+      var others = mix(items.filter(function (i) { return i.id !== item.id && !apart(i, item); }), random)
+        .map(function (i) { return { item: i, like: likeness(i) }; })
+        .sort(function (a, b) { return b.like - a.like; })
+        .map(function (o) { return o.item; });
+      var chosen = null;
+      for (var wanted = QUESTION - 1; !chosen; wanted--) chosen = together(others, wanted);
+      return mix(chosen.concat([item]), random);
+    }
+
+    function wordsOf(korean) { return korean.split(/\s+/).map(plain).filter(Boolean); }
+    // True when some of the tiles, in some order, make the text.
+    function canBuild(text, tiles) {
+      return !text || tiles.some(function (t, k) {
+        return text.indexOf(t) === 0 && canBuild(text.slice(t.length), tiles.filter(function (_, n) { return n !== k; }));
+      });
+    }
+    // True when two words differ only by a particle at the end.
+    function sameWord(a, b) { return PARTICLES.some(function (p) { return a === b + p || b === a + p; }); }
+    // The texts on the tiles for an item, shuffled: its words or syllables and two wrong ones.
+    function tiles(items, item, random) {
+      var whole = plain(item.korean), words = wordsOf(item.korean);
+      var byWord = Array.from(whole).length >= 9 && words.length >= 3;
+      function split(i) { return byWord ? wordsOf(i.korean) : Array.from(plain(i.korean)); }
+      function textsOf(list) { return mix(Array.from(new Set([].concat.apply([], list.map(split)))), random); }
+      var right = split(item), all = right.slice();
+      var others = items.filter(function (i) { return i.id !== item.id; });
+      // What the wrong tiles must not make possible: another right answer, or a word that can often be added.
+      var rivals = NEVER_WRONG_TILES.concat(others.filter(function (i) { return apart(i, item); }).map(function (i) { return plain(i.korean); }));
+      var never = NEVER_WRONG_TILES.concat(item.notTiles || [], byWord ? PARTICLES : []);
+      textsOf(others.filter(function (i) { return i.pack === item.pack; })).concat(textsOf(others)).forEach(function (t) {
+        if (all.length === right.length + WRONG_TILES || all.indexOf(t) !== -1 || never.indexOf(t) !== -1) return;
+        if (byWord && right.some(function (r) { return sameWord(r, t); })) return;
+        var more = all.concat([t]);
+        if (rivals.some(function (r) { return canBuild(r, more) && !canBuild(r, all); })) return;
+        all = more;
+      });
+      all = mix(all, random);
+      // Tapping from the first tile on must not give the answer. The last tile is then a wrong one: it goes first.
+      if (all.slice(0, right.length).join('') === whole) all.unshift(all.pop());
+      return all;
+    }
+
+    // Up to 10 started items for Practise more, shuffled.
+    function practiceRound(items, profile, random) {
+      var started = mix(items.filter(function (i) { return !isNew(profile, i); }), random);
+      var current = Math.max.apply(null, items.map(function (i) { return i.pack; }));
+      function share(i) { var e = entryOf(profile, i); return e.wrong / Math.max(e.shown, e.wrong, 1); }
+      function leastShown(a, b) { return entryOf(profile, a).shown - entryOf(profile, b).shown; }
+      var round = started.filter(function (i) { return entryOf(profile, i).wrong > 0; })
+        .sort(function (a, b) { return share(b) - share(a); }).slice(0, ROUND_MISTAKES);
+      var rest = started.filter(function (i) { return round.indexOf(i) === -1; }).sort(leastShown);
+      round = round.concat(rest.filter(function (i) { return i.pack === current; }), rest.filter(function (i) { return i.pack !== current; }));
+      return mix(round.slice(0, ROUND), random);
+    }
+
+    return { today: today, addDays: addDays, isNew: isNew, stepOf: stepOf, answer: answer, todayList: todayList,
+             options: options, tiles: tiles, practiceRound: practiceRound, sameKorean: sameKorean };
+  })();
+  // ---------- end of plan ----------
+
+  // ========== Quiz (internal names: choice) ==========
+  // chSession: {practice, qs, i, correct, missed}; null when no quiz is running. qs are the items, fixed at Start.
+  // chTiles: the texts on the tiles of the question; empty when it has options. chBuilt: which of them are in the
+  // answer line, by their place in chTiles, because two can have the same text.
+  // chBusy: the question is answered. chPending: the timer that moves on after a right answer.
+  var MOST_QUESTIONS = 10, CHOICE_PAUSE = 700;
+  var chSession = null, chTiles = [], chBuilt = [], chBusy = false, chPending = null;
+
+  // For 350 ms after the view in Quiz changed, no tap on it counts: it was meant for what was there before.
+  var chChanged = -Infinity;
+  function choiceChanged() { chChanged = performance.now(); }
+  $('choice').addEventListener('click', function (e) {
+    if (performance.now() - chChanged < 350) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  function questionsText(n) { return n + (n === 1 ? ' question' : ' questions'); }
+  // What a screen reader says; html is page code.
+  function chSay(html) { $('chSay').innerHTML = html; }
+
+  // The card on the start page and the ways to go on from there and from the result, for today's items (today) of the
+  // current dataset (list, or nothing while it has not loaded). Called with the line under the header.
+  function renderToday(list, today) {
+    var fresh = today.filter(function (i) { return window.plan.isNew(data, i); }).length;
+    $('chToday').hidden = !list;
+    $('chTodayLabel').hidden = $('chPlan').hidden = !today.length;
+    $('chLeft').classList.toggle('text', !today.length);
+    $('chLeft').textContent = today.length || (items.length ? 'Done for today' : 'No items yet');
+    $('chPlan').textContent = (today.length - fresh) + ' to repeat, ' + fresh + ' new';
+    var done = !!items.length && !today.length;
+    $('choiceStart').hidden = done;
+    $('choiceAgain').hidden = !today.length;
+    $('choiceAgain').textContent = 'Continue · ' + today.length + ' left today';
+    all('#choice .practise').forEach(function (b) {
+      b.hidden = !done || !items.some(function (i) { return !window.plan.isNew(data, i); });
+      b.disabled = items.length < 4; // as Start quiz
+    });
+  }
+
+  // Starts a quiz of the first of today's items, or a practice round when practice is true. Both are worked out now,
+  // because the page may be from yesterday. When there is nothing to start, it shows what is true now.
+  function choiceStart(practice) {
+    var today = todayItems();
+    var qs = !practice ? today.slice(0, MOST_QUESTIONS) : today.length ? [] : window.plan.practiceRound(items, data, Math.random);
+    choiceChanged();
+    renderCountLine();
+    if (!qs.length) return;
+    chSession = { practice: practice, qs: qs, i: 0, correct: 0, missed: [] };
+    $('chMode').textContent = practice ? 'Practise more' : 'Quiz';
+    $('choiceSetup').hidden = true;
+    $('choiceResult').hidden = true;
+    $('choiceRun').hidden = false;
+    renderChoiceQ();
+  }
+  $('choiceStart').addEventListener('click', function () { choiceStart(false); });
+  $('choiceAgain').addEventListener('click', function () { choiceStart(false); });
+  all('#choice .practise').forEach(function (b) { b.addEventListener('click', function () { choiceStart(true); }); });
+
+  // Shows the question. The step is read now. Step 1: the Korean and four English texts. Step 2: the English and four
+  // Korean texts. Step 3: the English and the tiles.
+  function renderChoiceQ() {
+    var q = chSession.qs[chSession.i], step = window.plan.stepOf(data, q), korean = step === 1;
+    chBusy = false;
+    chBuilt = [];
+    chTiles = step === 3 ? window.plan.tiles(items, q, Math.random) : [];
+    $('chCount').textContent = (chSession.i + 1) + ' / ' + chSession.qs.length;
+    $('chBar').style.width = (100 * chSession.i / chSession.qs.length) + '%';
+    var word = $('chWord');
+    word.textContent = korean ? q.korean : q.english;
+    word.className = korean ? q.korean.length > 12 ? 'ko long' : 'ko' : '';
+    if (korean) word.lang = 'ko'; else word.removeAttribute('lang');
+    $('chOpts').hidden = step === 3;
+    $('chOpts').innerHTML = step === 3 ? '' : window.plan.options(items, q, Math.random).map(function (o) {
+      return '<button type="button" class="opt" data-id="' + esc(o.id) + '">' +
+        (korean ? '<b>' + esc(o.english) + '</b>' : '<b class="ko" lang="ko">' + esc(o.korean) + '</b>') + '</button>';
+    }).join('');
+    $('chLineBox').hidden = $('chTray').hidden = $('chCheck').hidden = step !== 3;
+    $('chRoom').innerHTML = chTiles.map(function (t) { return '<span class="piece ko">' + esc(t) + '</span>'; }).join('');
+    $('chRoom').classList.toggle('words', wordTiles());
+    $('chTray').innerHTML = chTiles.map(pieceHtml).join('');
+    $('chLine').removeAttribute('data-result');
+    renderLine();
+    $('chAnswer').hidden = true;
+    $('choiceNext').hidden = true;
+    choiceChanged();
+    choiceTop();
+  }
+  // To the top of a new question or of the result. A quiz can move on by itself behind another tab or a screen,
+  // which must not move.
+  function choiceTop() { if ($('choice').offsetParent) window.scrollTo(0, 0); }
+
+  // ---------- tiles ----------
+  function pieceHtml(text, k) { return '<button type="button" class="piece ko" lang="ko" data-k="' + k + '"><span>' + esc(text) + '</span></button>'; }
+  // Whether the tiles are whole words.
+  function wordTiles() { return chTiles.some(function (t) { return Array.from(t).length > 1; }); }
+  // The answer as built so far: words with spaces, syllables without.
+  function builtText() { return chBuilt.map(function (k) { return chTiles[k]; }).join(wordTiles() ? ' ' : ''); }
+  // Draws the line, and an empty place in the tray for each tile that is in it.
+  function renderLine() {
+    $('chLine').innerHTML = chBuilt.map(function (k) { return pieceHtml(chTiles[k], k); }).join('');
+    Array.prototype.forEach.call($('chTray').children, function (b, k) {
+      var gone = chBuilt.indexOf(k) !== -1;
+      b.classList.toggle('gone', gone);
+      b.disabled = gone;
+      if (gone) b.setAttribute('aria-hidden', 'true'); else b.removeAttribute('aria-hidden');
+    });
+    $('chCheck').disabled = !chBuilt.length;
+    chSay(chBuilt.length ? koText(builtText()) : '');
+  }
+  $('chTray').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || chBusy || chBuilt.indexOf(+b.dataset.k) !== -1) return;
+    chBuilt.push(+b.dataset.k);
+    renderLine();
+  });
+  $('chLine').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || chBusy) return;
+    chBuilt.splice(chBuilt.indexOf(+b.dataset.k), 1);
+    renderLine();
+    // The next tile of the line is now under the finger; a second tap at the same place must not take it too.
+    screenClosed();
+  });
+  $('chCheck').addEventListener('click', function () {
+    if (chBusy || !chSession || !chBuilt.length) return;
+    var q = chSession.qs[chSession.i], right = window.plan.sameKorean(builtText(), q.korean);
+    $('chLine').setAttribute('data-result', right ? 'correct' : 'wrong');
+    $('chTray').hidden = true;
+    $('chCheck').hidden = true;
+    choiceAnswered(q, right, 'you built ' + koText(builtText()));
+  });
+
+  // ---------- answer and move on ----------
+  $('chOpts').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || chBusy || !chSession) return;
+    var q = chSession.qs[chSession.i], right = b.dataset.id === q.id;
+    Array.prototype.forEach.call($('chOpts').children, function (o) { if (o.dataset.id === q.id) o.classList.add('ok'); });
+    if (!right) b.classList.add('bad');
+    choiceAnswered(q, right, 'you picked ' + (b.firstElementChild.lang ? koText(b.textContent) : esc(b.textContent)));
+  });
+  // One answer: saved at once, then Correct or Wrong with the Korean and its romanisation. After a right
+  // answer the app moves on by itself, after a mistake Next does. given: what was picked or built, as page code, for
+  // the list of mistakes.
+  function choiceAnswered(q, right, given) {
+    chBusy = true;
+    answerQuiz(q, right);
+    if (right) chSession.correct++; else chSession.missed.push({ item: q, given: given });
+    $('chAnswer').innerHTML = '<span class="result">' + LABELS[right ? 'correct' : 'wrong'] + '</span>' + koWithRom(q);
+    $('chAnswer').setAttribute('data-result', right ? 'correct' : 'wrong');
+    $('chAnswer').hidden = false;
+    chSay((right ? 'Correct. ' : 'Wrong. ') + koText(q.korean));
+    if (right) chPending = setTimeout(choiceMove, CHOICE_PAUSE);
+    else { $('choiceNext').hidden = false; choiceChanged(); }
+    // With long texts on a small screen the answer or Next can lie behind the tab bar.
+    var below = $(right ? 'chAnswer' : 'choiceNext').getBoundingClientRect().bottom + 10 - document.querySelector('.tabbar').getBoundingClientRect().top;
+    if (below > 0) window.scrollBy(0, below);
+  }
+  $('choiceNext').addEventListener('click', choiceMove);
+  function choiceMove() {
+    chPending = null;
+    if (!chSession) return;
+    chSession.i++;
+    if (chSession.i < chSession.qs.length) renderChoiceQ(); else choiceFinish();
+  }
+
+  // ---------- end and Quit ----------
+  // Saves one session (the answers are saved already) and shows the result.
+  function choiceFinish() {
+    var total = chSession.qs.length, correct = chSession.correct;
+    data.choiceSessions.push({ date: new Date().toISOString(), length: total, correct: correct, wrong: total - correct });
+    save();
+    $('chMeta').textContent = 'Quiz saved · ' + questionsText(total);
+    $('chScore').textContent = correct + ' / ' + total;
+    $('chPct').textContent = Math.round(100 * correct / total) + '%';
+    $('chMissed').innerHTML = chSession.missed.map(function (m) {
+      return '<div class="row">' + koWithRom(m.item) + '<span class="note">' + esc(m.item.english) + '</span><span class="p">' + m.given + '</span></div>';
+    }).join('') || '<div class="empty">Nothing missed.</div>';
+    chSession = null;
+    $('choiceRun').hidden = true;
+    $('choiceResult').hidden = false;
+    renderCountLine();
+    chSay(correct + ' / ' + total + ' correct');
+    choiceChanged();
+    choiceTop();
+  }
+  $('choiceBack').addEventListener('click', function () { endChoice(); choiceChanged(); });
+  // Ends the quiz, if one is running, and shows the start page. Also cancels a waiting move, so nothing moves on or
+  // is saved afterwards. The answers given stay in data.choiceStats.
+  function endChoice() {
+    if (chPending !== null) { clearTimeout(chPending); chPending = null; }
+    chSession = null;
+    chSay('');
+    $('choiceRun').hidden = true;
+    $('choiceResult').hidden = true;
+    $('choiceSetup').hidden = false;
+    renderChoiceTiles();
+    renderCountLine();
+    window.scrollTo(0, 0);
+  }
+  $('choiceQuit').addEventListener('click', function () {
+    if (!window.confirm('Quit this quiz? Answers so far stay in the statistics, but the quiz is not saved.')) return;
+    endChoice();
+    choiceChanged();
+  });
+
+  // ========== used by Quiz and Test: tiles, statistics, backup ==========
+  // Tiles on the Quiz start view, as in Hangul Quiz: counted over the current profile's items only,
+  // so statistics kept for items no longer in the dataset do not count.
+  // With no arguments it draws the Test tiles from data.stats and data.sessions; the Quiz tab
+  // passes its own statistics, sessions and tile id prefix (renderChoiceTiles).
+  function renderTiles(stats, sessions, prefix) {
+    stats = stats || data.stats; sessions = sessions || data.sessions; prefix = prefix || 't';
+    var shown = 0, correct = 0, untested = 0;
+    items.forEach(function (i) {
+      var s = stats[i.id] || {};
+      var n = +s.shown || 0;
+      shown += n; correct += +s.correct || 0;
+      if (!n) untested++;
+    });
+    $(prefix + 'Sessions').textContent = sessions.length;
+    $(prefix + 'Accuracy').textContent = shown ? Math.round(100 * correct / shown) + '%' : '–';
+    $(prefix + 'Untested').textContent = untested;
+  }
+  function renderChoiceTiles() { renderTiles(data.choiceStats, data.choiceSessions, 'ch'); }
+
+  // ---------- statistics ----------
+  // One row per item of the current profile. Tested items first, lowest correct/shown first, ties by more
+  // wrong first; then never-tested items. Below 75% gets the low class. An item without an entry counts as
+  // never tested. All values are escaped.
+  // With no arguments renderStats draws the Test view from data.stats and data.sessions; the Quiz tab passes
+  // its own statistics, sessions, element ids and the line that a row has under the item (renderChoiceStats).
+  function itemStats(item, stats) {
+    var s = stats[item.id] || {};
+    return { shown: +s.shown || 0, correct: +s.correct || 0, wrong: +s.wrong || 0 };
+  }
+  function renderStats(stats, sessions, ids) {
+    stats = stats || data.stats; sessions = sessions || data.sessions;
+    ids = ids || { table: 'sTable', past: 'sPast', none: 'No tests yet.' };
+    var tested = items.filter(function (i) { return itemStats(i, stats).shown; });
+    var untested = items.filter(function (i) { return !itemStats(i, stats).shown; });
+    tested.sort(function (a, b) {
+      var A = itemStats(a, stats), B = itemStats(b, stats);
+      return (A.correct / A.shown) - (B.correct / B.shown) || B.wrong - A.wrong;
+    });
+    var html = '<div class="trow thead"><span>Item</span><span class="num">Tested</span><span class="num">Right</span></div>';
+    tested.concat(untested).forEach(function (i) {
+      var s = itemStats(i, stats), pct = s.shown ? Math.round(100 * s.correct / s.shown) : null;
+      html += '<div class="trow"><div class="ph">' + koWithRom(i) + (ids.line ? ids.line(i) : '') + '</div><span class="num">' + s.shown + '</span><span class="num' + (pct !== null && pct < 75 ? ' low' : '') + '">' + (pct === null ? '–' : pct + '%') + '</span></div>';
+    });
+    $(ids.table).innerHTML = html;
+    renderPast(sessions, ids.past, ids.none);
+  }
+  // Where a started item is in the daily plan, "Step 2 · next 4 Feb": the step at which it is asked, and today
+  // when it is due, by the rules of the plan. Empty for a new item.
+  function planLine(item) {
+    if (window.plan.isNew(data, item)) return '';
+    var due = window.plan.todayList([item], data, Date.now(), Math.random).length;
+    var day = data.choiceStats[item.id].due.split('-');
+    return '<span class="plan">Step ' + window.plan.stepOf(data, item) + ' · next ' + (due ? 'today' : +day[2] + ' ' + MONTHS[day[1] - 1]) + '</span>';
+  }
+  function renderChoiceStats() {
+    renderStats(data.choiceStats, data.choiceSessions, { table: 'chTable', past: 'chPast', none: 'No quizzes yet.', line: planLine });
+  }
+  // Past quizzes, newest first (sessions are stored oldest first). Entries that are not objects
+  // are skipped; a missing or non-number count shows 0, a percentage that cannot be worked out
+  // shows '–', and a date that cannot be read shows its raw text. All values are set as text.
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function count(v) { return typeof v === 'number' && isFinite(v) ? v : 0; }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function sessionDate(v) {
+    if (v == null) return '–';
+    // Only ISO dates (what finishQuiz stores) are read; browsers guess at other text.
+    var d = typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v) ? new Date(v) : null;
+    if (!d || isNaN(d.getTime())) return String(v);
+    return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() + ', ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  // sessions, the list id and the empty text default to Test's.
+  function renderPast(sessions, listId, none) {
+    sessions = sessions || data.sessions;
+    var list = $(listId || 'sPast');
+    list.textContent = '';
+    var shown = sessions.filter(isObject).reverse();
+    if (!shown.length) {
+      var empty = document.createElement('div'); empty.className = 'empty'; empty.textContent = none || 'No tests yet.';
+      list.appendChild(empty);
+      return;
+    }
+    shown.forEach(function (s) {
+      var len = count(s.length), c = count(s.correct), w = count(s.wrong);
+      var row = document.createElement('div'); row.className = 'row';
+      var date = document.createElement('span'); date.className = 'd'; date.textContent = sessionDate(s.date);
+      var line = document.createElement('span'); line.className = 'note';
+      line.textContent = len + (len === 1 ? ' question' : ' questions') + ' · correct ' + c + ' · wrong ' + w + ' · ' + (len > 0 ? Math.round(100 * c / len) + '%' : '–');
+      row.appendChild(date); row.appendChild(line);
+      list.appendChild(row);
+    });
+  }
+  $('statsBtn').addEventListener('click', function () {
+    renderStats();
+    $('quizSetup').hidden = true;
+    $('quizStats').hidden = false;
+    window.scrollTo(0, 0);
+  });
+  // The Quiz tab's Statistics and backup opens its own Statistics view; Back returns to its start view.
+  $('choiceStatsBtn').addEventListener('click', function () {
+    renderChoiceStats();
+    $('choiceSetup').hidden = true;
+    $('choiceStats').hidden = false;
+    window.scrollTo(0, 0);
+  });
+  $('chStatsBack').addEventListener('click', function () {
+    $('choiceStats').hidden = true;
+    $('choiceSetup').hidden = false;
+    renderChoiceTiles();
+    window.scrollTo(0, 0);
+  });
+  // ---------- backup ----------
+  // Export as in Hangul Quiz: share sheet where files can be shared, otherwise a download.
+  // The file holds every profile as the app has it now, also what could not be saved; nothing is saved.
+  // msg shows the message at the end.
+  function exportProfiles(msg) {
+    var day = new Date().toISOString().slice(0, 10);
+    var name = 'hangul-memory-backup-' + day + '.json';
+    var own = { current: store.current, profiles: store.profiles };
+    var json = JSON.stringify({ app: 'hangul-memory', version: 1, exported: new Date().toISOString(), data: own }, null, 1);
+    var file;
+    try { file = new File([json], name, { type: 'application/json' }); } catch (e) { file = null; }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: 'Hangul Memory backup' }).then(function () { msg('Backup shared.'); }).catch(function () {});
+      return;
+    }
+    var url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    msg('Backup downloaded as ' + name + '.');
+  }
+  // The profiles in the text of a backup file of this app, as they are in it, or the message to show when it
+  // is another file, has a higher version, or has no usable profile.
+  function readBackup(text) {
+    var j = null;
+    try { j = JSON.parse(text); } catch (e) {}
+    var not = 'That file is not a Hangul Memory backup.';
+    if (!isObject(j) || j.app !== 'hangul-memory') return not;
+    if (+j.version > 1) return 'This backup comes from a newer version of the app.';
+    var found = isObject(j.data) && Array.isArray(j.data.profiles) ? j.data.profiles.filter(isObject) : [];
+    return found.some(function (p) { return cleanCopy(p, blank().settings); }) ? found : not;
+  }
+  // clean, without changing p. Null when none of its four statistics fields can be read; then it is never imported.
+  function cleanCopy(p, fallback) {
+    if (!isObject(p.stats) && !isObject(p.choiceStats) && !Array.isArray(p.sessions) && !Array.isArray(p.choiceSessions)) return null;
+    return clean(Object.assign({}, p, { settings: isObject(p.settings) ? Object.assign({}, p.settings) : null }), fallback);
+  }
+  // The name of a profile in a file; a missing or damaged one as on load.
+  function nameInFile(p) {
+    var first = FIRST.filter(function (f) { return f.id === p.id; })[0];
+    return [p.name, first && first.name, p.id].filter(function (v) { return typeof v === 'string' && tidyName(v); })[0] || 'No name';
+  }
+  // Fills list with one row per profile in the file, nothing ticked, and the two buttons.
+  // onImport gets the ticked profiles.
+  function renderImportList(list, found, onImport, onCancel) {
+    found.forEach(function (p) {
+      var row = document.createElement('label'), own = cleanCopy(p, blank().settings);
+      row.className = 'mode pick';
+      // Without an id it is not known which profile this is, so it cannot be ticked.
+      if (typeof p.id === 'string') row.dataset.id = p.id;
+      if (!own) row.dataset.unreadable = '';
+      row.innerHTML = '<input type="checkbox"> <b></b> <span></span> <span></span>';
+      setName(row.querySelector('b'), nameInFile(p));
+      if (own) row.querySelector('span').textContent = sessionsText(own);
+      list.appendChild(row);
+    });
+    list.insertAdjacentHTML('beforeend', '<div class="two"><button type="button" class="fill">Import selected</button><button type="button" class="outline">Cancel</button></div>');
+    var boxes = Array.prototype.slice.call(list.querySelectorAll('input')), buttons = list.querySelectorAll('button');
+    // Of two profiles with the same id, in a damaged file, only one can be ticked: they would go into the same place.
+    list.onchange = function (e) {
+      boxes.forEach(function (box) {
+        if (box !== e.target && box.parentNode.dataset.id === e.target.parentNode.dataset.id) box.checked = false;
+      });
+      updateImportLists();
+    };
+    buttons[0].addEventListener('click', function () { onImport(found.filter(function (p, i) { return boxes[i].checked; })); });
+    buttons[1].addEventListener('click', onCancel);
+    list.hidden = false;
+    updateImportLists();
+  }
+  // Writes on each row of an open list what its import does now, so the text stays right when a profile is
+  // renamed, deleted or added, or when datasets.json has loaded. The ticks stay, except where nothing can
+  // be imported any more. A readable profile that is here can always be replaced, also when its dataset is gone.
+  // While a list waits for a dataset (data-loading), its ticks stay as they are.
+  function updateImportLists() {
+    var ids = usableSets().map(function (d) { return d.id; });
+    ['importList', 'chImportList'].forEach(function (id) {
+      if ($(id).hidden) return;
+      all('#' + id + ' .pick').forEach(function (row) {
+        var here = profileOf(row.dataset.id), box = row.querySelector('input');
+        var why = 'unreadable' in row.dataset ? 'Cannot be read' : here ? '' : datasetsWhy || (ids.indexOf(row.dataset.id) === -1 ? 'Not in this app' : '');
+        row.lastElementChild.innerHTML = why ? esc(why) : here ? 'Replaces ' + markKorean(here.name) + ' on this phone' : 'Will be added';
+        box.disabled = !!why || 'loading' in $(id).dataset;
+        if (why) box.checked = false;
+      });
+      $(id).querySelector('.fill').disabled = 'loading' in $(id).dataset || !$(id).querySelector('input:checked');
+    });
+  }
+  function sessionsText(p) {
+    return p.choiceSessions.length + ' quiz and ' + p.sessions.length + ' test sessions';
+  }
+  // Imports the ticked profiles of a file, all or none. One that is on this phone gets the data of the file and
+  // keeps its name; the others are added last, in the order of the file, with their dataset from loaded.
+  // All questions come before the first change, so a No to any of them changes nothing.
+  // Returns the message to show, as page code, and true for done when the list can be closed.
+  function importProfiles(ticked, loaded) {
+    function join(names) { return names.map(markKorean).join(' and '); }
+    // Its row cannot be ticked either; see updateImportLists.
+    ticked = ticked.filter(function (p) { return cleanCopy(p, blank().settings); });
+    if (!ticked.length) return { text: '' };
+    var replaced = ticked.map(function (p) { return profileOf(p.id); }).filter(Boolean);
+    var run = replaced.indexOf(data) === -1 ? '' : switchQuestion();
+    if (run && !window.confirm(run)) return { text: '' };
+    if (replaced.length && !window.confirm('Replace the statistics of ' + replaced.map(function (p) { return p.name; }).join(' and ') +
+      ' with this backup? This cannot be undone.')) return { text: '' };
+    // The old profiles are not changed, only left out of the new list, so they can be put back.
+    var old = store.profiles, oldData = data, added = [];
+    store.profiles = old.slice();
+    var names = ticked.map(function (p) {
+      var here = profileOf(p.id);
+      var d = Object.assign(cleanCopy(p, (here || blank()).settings), { id: p.id, name: here ? here.name : freeName(nameInFile(p), p.id) });
+      if (here) store.profiles[store.profiles.indexOf(here)] = d;
+      else { store.profiles.push(d); added.push(p.id); }
+      if (here === data) data = d;
+      updateKorean(d);
+      return d.name;
+    });
+    if (items.length) cleanPacks();
+    if (!save()) {
+      store.profiles = old;
+      data = oldData;
+      return { text: 'Could not save ' + join(names) + ' on this phone.' };
+    }
+    // Before a timer of the run can add to the new statistics.
+    if (run) endRuns();
+    added.forEach(function (id) { keepSet(id, loaded[id]); });
+    // Both tabs' tiles and Statistics views are redrawn, shown or not.
+    renderSettings(); renderStats(); renderTiles(); renderChoiceStats(); renderChoiceTiles(); renderCountLine();
+    renderAdd();
+    return { text: 'Backup imported: ' + join(names) + '.', done: true };
+  }
+  // One Backup block in each Statistics view (Test: exportBtn, importBtn, importFile, importList, backupMsg;
+  // Quiz: the same ids with the ch prefix). Both export every profile, and open the list of a chosen file
+  // under their own buttons, with their own messages. Returns the function that closes the list.
+  function backupBlock(ids) {
+    var list = $(ids.list);
+    // html: names in it are escaped with markKorean.
+    function msg(html) { $(ids.msg).innerHTML = html; $(ids.msg).hidden = !html; }
+    $(ids.exp).addEventListener('click', function () {
+      var from = data.id;
+      // No message in another profile, if it was changed meanwhile.
+      exportProfiles(function (t) { if (data.id === from) msg(t); });
+    });
+    // Every close starts a new turn. A file that was chosen, or is still being read, from an earlier turn is
+    // dropped: a newer file was chosen, or the current profile was changed.
+    var turn = 0, pressed = 0;
+    function close() {
+      turn++;
+      delete list.dataset.loading;
+      list.hidden = true;
+      list.textContent = '';
+    }
+    // Loads the datasets of the ticked profiles that are not on this phone, then imports. The questions come
+    // after the loading, so nobody says yes to an import that then fails. While it loads, profiles can be
+    // renamed, deleted or added and answers given, so everything is looked up again afterwards.
+    function startImport(ticked, loaded) {
+      var missing = ticked.filter(function (p) { return !profileOf(p.id) && !loaded[p.id]; });
+      if (!missing.length) { endImport(importProfiles(ticked, loaded)); return; }
+      var mine = turn;
+      list.dataset.loading = '';
+      updateImportLists();
+      msg('Loading…');
+      Promise.all(missing.map(function (p) {
+        var set = usableSets().filter(function (d) { return d.id === p.id; })[0];
+        return set && loadSet(set).then(function (l) { loaded[p.id] = l; }, function () {});
+      })).then(function () {
+        // The list was closed: nothing is imported.
+        if (mine !== turn) { dropCopies(); return; }
+        delete list.dataset.loading;
+        updateImportLists();
+        var failed = missing.filter(function (p) { return !loaded[p.id]; });
+        if (failed.length) {
+          var names = failed.map(function (p) { return markKorean(freeName(nameInFile(p), p.id)); });
+          endImport({ text: 'Could not load ' + names.join(' and ') + '. Check your connection and try again.' });
+        } else if (!list.offsetParent) {
+          // No question about it on another tab or screen.
+          endImport({ text: 'Nothing was imported, because you left this page. Tap Import selected again.' });
+        } else startImport(ticked, loaded);
+      });
+    }
+    function endImport(end) {
+      msg(end.text);
+      if (end.done) { close(); screenClosed(); }
+      // sw.js may have saved a dataset that was loaded for nothing.
+      else dropCopies();
+    }
+    // The input is cleared first so the same file can be picked again.
+    $(ids.imp).addEventListener('click', function () { pressed = turn; $(ids.file).value = ''; $(ids.file).click(); });
+    $(ids.file).addEventListener('change', function () {
+      var f = this.files && this.files[0]; if (!f || pressed !== turn) return;
+      close();
+      msg('');
+      var r = new FileReader(), mine = turn;
+      // Also when the file could not be read; its text is null then.
+      r.onloadend = function () {
+        if (mine !== turn) return;
+        var found = readBackup(r.result);
+        if (!Array.isArray(found)) { msg(found); return; }
+        renderImportList(list, found, function (ticked) { startImport(ticked, Object.create(null)); },
+          function () { close(); msg(''); screenClosed(); });
+      };
+      r.readAsText(f);
+    });
+    return close;
+  }
+  var closeImportLists = [
+    backupBlock({ exp: 'exportBtn', imp: 'importBtn', file: 'importFile', list: 'importList', msg: 'backupMsg' }),
+    backupBlock({ exp: 'chExportBtn', imp: 'chImportBtn', file: 'chImportFile', list: 'chImportList', msg: 'chBackupMsg' })];
+  // Back returns to the Quiz start view and redraws the tiles.
+  $('statsBack').addEventListener('click', function () {
+    $('quizStats').hidden = true;
+    $('quizSetup').hidden = false;
+    renderTiles();
+    window.scrollTo(0, 0);
+  });
+
+  // ========== the rest of the app: tabs, screens, dataset, profiles, start ==========
+  // ---------- tabs ----------
+  var currentTab = 'rules';
+  function showTab(name) {
+    currentTab = name;
+    SCREENS.forEach(function (s) { $(s).hidden = true; });
+    TABS.forEach(function (t) {
+      $(t).hidden = t !== name;
+      document.querySelector('[data-tab="' + t + '"]').setAttribute('aria-selected', String(t === name));
+    });
+    if (name === 'quiz') renderTiles();
+    if (name === 'choice') renderChoiceTiles();
+    renderCountLine();
+    window.scrollTo(0, 0);
+  }
+  // The app comes back to the front, perhaps on another day.
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { renderCountLine(); renderChoiceStats(); } });
+  document.querySelector('.tabbar').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    showTab(b.dataset.tab);
+  });
+
+  // ---------- screens ----------
+  // Dataset and Profiles open in place of the current tab panel, or of each other; Back unhides
+  // that panel as it was, so its state (start view, run, statistics) and scroll position are kept.
+  var SCREENS = ['dataset', 'profiles'];
+  var tabScroll = 0;
+  function openScreen(name) {
+    if (!$(currentTab).hidden) tabScroll = window.scrollY;
+    $(currentTab).hidden = true;
+    SCREENS.forEach(function (s) { $(s).hidden = s !== name; });
+    window.scrollTo(0, 0);
+  }
+  function closeScreen() {
+    SCREENS.forEach(function (s) { $(s).hidden = true; });
+    $(currentTab).hidden = false;
+    window.scrollTo(0, tabScroll);
+    screenClosed();
+  }
+  // The second tap of a double tap on a row or on Back lands on whatever lies under it on the tab, so
+  // for 350 ms after a tap closed the screen, another one at the same place (within 40 px) does nothing.
+  // The buttons on the Profiles screen and in Learn use this too: each puts something else in its place.
+  var lastTap = null, closing = null;
+  function screenClosed() { closing = { tap: lastTap, at: performance.now() }; }
+  document.querySelector('main').addEventListener('click', function (e) {
+    if (closing && performance.now() - closing.at < 350 && Math.abs(e.clientX - closing.tap.clientX) < 40 && Math.abs(e.clientY - closing.tap.clientY) < 40) {
+      e.preventDefault(); e.stopPropagation();
+    } else { lastTap = e; closing = null; }
+  }, true);
+
+  // ---------- dataset ----------
+  // One heading per pack, in the order of the file, with all its items under it. All values are set as text or escaped.
+  function cellEl(role, text) {
+    var c = document.createElement('span');
+    c.setAttribute('role', role);
+    c.textContent = text;
+    return c;
+  }
+  function renderDataset() {
+    var t = $('dsTable');
+    t.textContent = '';
+    function addRow(kind, cells) {
+      var row = document.createElement('div');
+      row.className = 'trow' + kind;
+      row.setAttribute('role', 'row');
+      cells.forEach(function (c) { row.appendChild(c); });
+      t.appendChild(row);
+    }
+    addRow(' thead', [cellEl('columnheader', 'Korean'), cellEl('columnheader', 'English')]);
+    Array.from(new Set(items.map(function (i) { return i.pack; }))).forEach(function (pack) {
+      var title = cellEl('cell', '');
+      title.innerHTML = '<h3>' + (pack ? 'Pack ' + pack : 'No pack') + '</h3>';
+      addRow(' pack', [title]);
+      items.forEach(function (i) {
+        if (i.pack !== pack) return;
+        // The cell as in the Statistics table: Korean, then the romanisation by syllables.
+        var ph = cellEl('cell', ''), en = cellEl('cell', i.english);
+        ph.className = 'ph';
+        ph.innerHTML = koWithRom(i);
+        en.className = 'en';
+        addRow('', [ph, en]);
+      });
+    });
+  }
+  $('datasetBtn').addEventListener('click', function () {
+    if (!items.length || !$('dataset').hidden) return;
+    renderDataset();
+    openScreen('dataset');
+  });
+  $('datasetBack').addEventListener('click', closeScreen);
+
+  // ---------- profile ----------
+  // Marks el as Korean when name has Hangul in it.
+  function markName(el, name) {
+    var korean = markKorean(name) !== esc(name);
+    el.classList.toggle('ko', korean);
+    if (korean) el.lang = 'ko'; else el.removeAttribute('lang');
+  }
+  // Sets a profile's name as the text of el.
+  function setName(el, name) {
+    el.textContent = name;
+    markName(el, name);
+  }
+  // Shows the current profile's name on the header button.
+  function renderProfile() {
+    setName($('profileBtn').firstElementChild, data.name);
+    $('profileBtn').setAttribute('aria-label', 'Profile: ' + data.name);
+  }
+  // The number of items of the profile with this id, or why there is none yet.
+  function countText(id) {
+    var list = lists[id];
+    if (!list) return listErrors[id] || 'Loading…';
+    return itemsText(list.length);
+  }
+  function profileOf(id) { return store.profiles.filter(function (p) { return p.id === id; })[0]; }
+  // One row per profile: the button that switches to it, Rename and Delete. The row of the profile with
+  // id openId, if given, is drawn by draw instead: a text box for its name, or the warning before a
+  // delete. The names are set as text. A row keeps only the profile's id, because an import puts a new
+  // object in the profile's place.
+  function renderProfiles(openId, draw) {
+    $('profileList').textContent = '';
+    store.profiles.forEach(function (p) {
+      var row = profileRow(p);
+      if (p.id === openId) draw(row, p.name);
+    });
+  }
+  // Adds the row of profile p under the others and returns it.
+  function profileRow(p) {
+    var row = document.createElement('div');
+    row.className = 'profile';
+    row.dataset.id = p.id;
+    $('profileList').appendChild(row);
+    row.innerHTML = '<button type="button" class="mode" aria-pressed="' + (p === data) + '"><b></b><span></span></button>' +
+      '<div class="nav"><button type="button" class="secondary">Rename</button><button type="button" class="secondary">Delete</button></div>';
+    var name = row.querySelector('b'), rename = row.querySelector('.secondary'), del = rename.nextElementSibling;
+    setName(name, p.name);
+    if (p === data) name.insertAdjacentHTML('beforeend', TICK);
+    name.nextElementSibling.textContent = countText(p.id);
+    rename.setAttribute('aria-label', 'Rename ' + p.name);
+    rename.addEventListener('click', function () { renderProfiles(p.id, renderNameForm); screenClosed(); });
+    del.setAttribute('aria-label', 'Delete ' + p.name);
+    // The last profile stays.
+    del.disabled = store.profiles.length === 1;
+    del.addEventListener('click', function () { askDelete(p.id); });
+    return row;
+  }
+  // Updates only the text under each name when a list has loaded, so a tap on a row at that moment
+  // still counts and a name being typed stays.
+  function renderCounts() {
+    all('#profileList .mode').forEach(function (b) { b.lastElementChild.textContent = countText(b.parentNode.dataset.id); });
+  }
+  // The text box in place of a row. Nothing is saved before Save or Enter; every other way out draws the
+  // rows again and drops the typed text.
+  function renderNameForm(row, name) {
+    row.innerHTML = '<form class="answer" novalidate>' +
+      '<input type="text" aria-label="Profile name" autocorrect="off" autocomplete="off" spellcheck="false">' +
+      '<div class="error" role="alert" hidden></div>' +
+      '<div class="nav"><button type="submit" class="primary">Save</button><button type="button" class="secondary">Cancel</button></div></form>';
+    var box = row.querySelector('input'), message = row.querySelector('.error');
+    box.value = name;
+    markName(box, name);
+    box.focus();
+    box.addEventListener('input', function () { markName(box, box.value); message.hidden = true; });
+    row.querySelector('.secondary').addEventListener('click', function () { renderProfiles(); screenClosed(); });
+    row.firstElementChild.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var typed = tidyName(box.value), why = nameError(typed, row.dataset.id);
+      message.textContent = why;
+      message.hidden = !why;
+      if (why) { box.focus(); return; }
+      profileOf(row.dataset.id).name = typed;
+      save();
+      renderProfile();
+      renderProfiles();
+      updateImportLists();
+      screenClosed();
+    });
+  }
+  // A name without spaces at its ends or characters that show nothing (soft hyphen, zero width space,
+  // word joiner, Hangul fillers, byte order mark), and with each Korean syllable as one character: the
+  // same syllable can also be stored as separate letters. U+200D stays, because it joins emoji.
+  function tidyName(name) { return name.replace(/[\u00AD\u200B\u2060\u3164\uFFA0\uFEFF]/g, '').normalize('NFC').trim(); }
+  // Why the profile with this id cannot have this name; empty when it can. Array.from counts an emoji
+  // as one character, where length counts two.
+  function nameError(name, id) {
+    if (!name) return 'Type a name.';
+    if (Array.from(name).length > 20) return 'A name can have at most 20 characters.';
+    var used = store.profiles.some(function (p) { return p.id !== id && tidyName(p.name).toLowerCase() === name.toLowerCase(); });
+    return used ? 'Another profile already has this name.' : '';
+  }
+  // Makes profile p current. First everything open under the old profile is closed, also the list of a
+  // backup file, and a running quiz or test ends as with Quit: its answers stay in the old profile, no
+  // session is saved.
+  function switchProfile(p) {
+    endDeck();
+    endChoice();
+    endQuiz();
+    ['choiceStats', 'quizStats', 'chBackupMsg', 'backupMsg'].forEach(function (id) { $(id).hidden = true; });
+    closeImportLists.forEach(function (close) { close(); });
+    store.current = p.id;
+    data = p;
+    save();
+    renderProfile();
+    showItems();
+    showTab(currentTab);
+    screenClosed();
+  }
+  // Ends a running quiz and a running test without a session. Only what runs is ended, because this opens
+  // the start view, and the other tab may show Statistics.
+  function endRuns() {
+    if (!$('choiceRun').hidden) endChoice();
+    if (!$('quizRun').hidden) endQuiz();
+  }
+  // The question before a switch while a quiz or a test is running; empty when neither is.
+  function switchQuestion() {
+    var running = [];
+    if (!$('choiceRun').hidden) running.push('quiz');
+    if (!$('quizRun').hidden) running.push('test');
+    if (!running.length) return '';
+    return 'Change profile? Answers so far stay in the statistics, but the ' + running.join(' and ') +
+      (running.length > 1 ? ' are' : ' is') + ' not saved.';
+  }
+  // The current profile's row only closes the screen. Another row asks first if something is running;
+  // Cancel changes nothing, so the screen stays open.
+  $('profileList').addEventListener('click', function (e) {
+    var b = e.target.closest('.mode'); if (!b) return;
+    var id = b.parentNode.dataset.id;
+    if (id === data.id) { closeScreen(); return; }
+    var question = switchQuestion();
+    if (question && !window.confirm(question)) return;
+    switchProfile(profileOf(id));
+  });
+  // Opens the warning in place of the row. For the current profile a running quiz or test is ended
+  // first, with the question of a switch; Cancel there changes nothing.
+  function askDelete(id) {
+    var question = id === data.id ? switchQuestion() : '';
+    if (question) {
+      if (!window.confirm(question)) return;
+      endRuns();
+    }
+    renderProfiles(id, renderDeleteWarning);
+    screenClosed();
+  }
+  // The final Delete is in the left half, because Delete on the row is in the right half: a second tap
+  // there, however late, cannot delete. Every other way out draws the rows again, as for the text box.
+  function renderDeleteWarning(row, name) {
+    // The rows are in the order of store.profiles. The place, unlike the id, is also right when damaged
+    // storage holds two profiles with the same id.
+    var place = Array.prototype.indexOf.call($('profileList').children, row);
+    row.innerHTML = '<div class="answer"><div class="error" role="alert" style="overflow-wrap:anywhere">Delete ' + markKorean(name) +
+      '? Its Quiz and Test statistics will be lost. This cannot be undone without a backup.</div>' +
+      '<button type="button" class="primary">Export backup first</button>' +
+      '<div class="nav"><button type="button" class="secondary" style="color:var(--bad)">Delete</button><button type="button" class="secondary">Cancel</button></div>' +
+      '<p class="note" hidden></p></div>';
+    var buttons = row.querySelectorAll('button'), note = row.querySelector('.note');
+    buttons[0].addEventListener('click', function () {
+      exportProfiles(function (t) { note.textContent = t; note.hidden = false; });
+    });
+    buttons[1].addEventListener('click', function () { deleteProfile(place); });
+    buttons[2].addEventListener('click', function () { renderProfiles(); screenClosed(); });
+  }
+  // Removes the profile at this place in store.profiles, its statistics, its settings and the saved copy of
+  // its dataset, but never the last one. If it was the current one, the first one left becomes current. The
+  // Profiles screen stays open.
+  function deleteProfile(place) {
+    if (store.profiles.length === 1) return;
+    var gone = store.profiles.splice(place, 1)[0];
+    if (gone === data) { switchProfile(store.profiles[0]); openScreen('profiles'); } else save();
+    renderProfiles();
+    renderAdd();
+    screenClosed();
+    dropCopies();
+  }
+  // The entries of datasets.json that a profile can be made of.
+  function usableSets() {
+    return datasets.filter(function (d) {
+      return isObject(d) && [d.id, d.name, d.file].every(function (v) { return typeof v === 'string' && tidyName(v); });
+    });
+  }
+  // One row per usable dataset, made once when datasets.json has loaded. renderAdd shows the rows of the
+  // datasets without a profile, or the note when there are none, and brings an open import list up to date.
+  function makeAddRows() {
+    var usable = usableSets();
+    usable.forEach(function (set) {
+      var row = document.createElement('div');
+      row.className = 'block';
+      row.dataset.id = set.id;
+      row.innerHTML = '<div class="topbar"><b style="overflow-wrap:anywhere;min-width:0"></b><button type="button" class="secondary" style="padding:0 24px;flex:none">Add</button></div>' +
+        '<div class="error" role="alert" style="overflow-wrap:anywhere" hidden></div>';
+      setName(row.querySelector('b'), set.name);
+      row.querySelector('button').setAttribute('aria-label', 'Add ' + set.name);
+      row.querySelector('button').addEventListener('click', function () { tapAdd(row, set); });
+      $('addList').appendChild(row);
+    });
+    $('addNote').textContent = usable.length && usable.length === datasets.length ? 'All datasets have a profile.'
+      : 'datasets.json has no other dataset that can be used.';
+    renderAdd();
+  }
+  function renderAdd() {
+    var rows = all('#addList > div');
+    rows.forEach(function (row) { row.hidden = !!profileOf(row.dataset.id); });
+    $('addNote').hidden = rows.some(function (row) { return !row.hidden; });
+    updateImportLists();
+  }
+  // Loads the dataset and adds its profile, also when the screen was left meanwhile. Only the new row, the
+  // Delete buttons and the add part change, so an open text box or warning stays, and a running quiz or test
+  // goes on. The button is off until then, so a second tap does nothing.
+  function tapAdd(row, set) {
+    var button = row.querySelector('button'), message = row.querySelector('.error');
+    button.disabled = true;
+    message.hidden = true;
+    loadSet(set).then(function (loaded) {
+      return addProfile(set, loaded) ? '' : 'Could not save ' + markKorean(set.name) + ' on this phone.';
+    }, function () {
+      return 'Could not load ' + markKorean(set.name) + '. Check your connection and try again.';
+    }).then(function (why) {
+      button.disabled = false;
+      message.innerHTML = why;
+      message.hidden = !why;
+      renderAdd();
+      // sw.js may have saved a file that cannot be used; without that copy the next try asks for it again.
+      if (why) dropCopies();
+      // The row under the finger has moved; see screenClosed.
+      if (!$('profiles').hidden) screenClosed();
+    });
+  }
+  // Adds an empty profile for a dataset from loadSet, as the last one. False, with nothing added, when it
+  // cannot be saved: then nothing after it could be saved either.
+  function addProfile(set, loaded) {
+    if (profileOf(set.id)) return true;
+    var p = Object.assign(blank(), { id: set.id, name: freeName(set.name, set.id) });
+    store.profiles.push(p);
+    if (!save()) { store.profiles.pop(); return false; }
+    keepSet(p.id, loaded);
+    all('#profileList button').forEach(function (b) { b.disabled = false; });
+    profileRow(p);
+    return true;
+  }
+  // The name for a new profile: at most 20 characters, with " 2" (then " 3" and so on) if another profile has it.
+  function freeName(name, id) {
+    var letters = Array.from(tidyName(name)), free = letters.slice(0, 20).join('').trim();
+    for (var n = 2; nameError(free, id); n++) free = letters.slice(0, 19 - String(n).length).join('').trim() + ' ' + n;
+    return free;
+  }
+  $('profileBtn').addEventListener('click', function () {
+    if (!$('profiles').hidden) return;
+    renderProfiles();
+    openScreen('profiles');
+  });
+  $('profilesBack').addEventListener('click', closeScreen);
+
+  // ---------- boot ----------
+  store = load();
+  data = profileOf(store.current);
+  save();
+  renderProfile();
+  renderSettings();
+  // Rules is the first step of the learning path, so the app opens on it.
+  showTab('rules');
+  // Loads an app file as kind (text or json). Every error names the file.
+  function loadFile(name, kind) {
+    return fetch(name).then(function (r) {
+      return r.ok ? r[kind]() : Promise.reject(r.status);
+    }).catch(function (e) {
+      throw new Error('Could not load ' + name + (typeof e === 'number' ? ' (' + e + ')' : '') + '.');
+    });
+  }
+  // Saves a loaded dataset for use offline, in the cache of sw.js (the same name there). A copy that is
+  // already there stays: sw.js keeps it fresh, and text may be the older one that sw.js just gave.
+  var CACHE = 'hangul-memory-v1';
+  // The cache of this version. Fails when the phone has that of a newer one: sw.js has then removed this
+  // version's cache or is about to, and an old page that is still open must not bring it back.
+  function ownCache() {
+    function version(name) { return +(/^hangul-memory-v(\d+)$/.exec(name) || [0, 0])[1]; }
+    return caches.keys().then(function (names) {
+      return names.some(function (n) { return version(n) > version(CACHE); }) ? Promise.reject(new Error('newer version')) : caches.open(CACHE);
+    });
+  }
+  // None is saved for a profile that was deleted meanwhile.
+  function saveCopy(id, name, text) {
+    if (!('caches' in window)) return;
+    ownCache().then(function (c) {
+      return c.match(name).then(function (saved) { return saved || !profileOf(id) || c.put(name, new Response(text)); });
+    }).catch(function () {});
+  }
+  // The files that sw.js saves itself; the same list there.
+  var FILES = ['./', 'index.html', 'datasets.json', 'rules.json', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+  // Puts back the copies of FILES that are gone: an update of Hangul Quiz removes the caches of the other apps.
+  // Waits for sw.js, which saves them all at the first start. A file that cannot be fetched now is tried again at
+  // the next start. As in saveCopy, a copy that is there stays. The datasets are put back by saveCopy.
+  function restoreFiles() {
+    if (!('caches' in window) || !('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.ready.then(ownCache).then(function (c) {
+      FILES.forEach(function (name) {
+        c.match(name).then(function (saved) {
+          return saved || fetch(name).then(function (r) {
+            return r.ok && c.match(name).then(function (now) { return now || c.put(name, r); });
+          });
+        }).catch(function () {});
+      });
+    }).catch(function () {});
+  }
+  // The list in datasets.json, empty until it has loaded; datasetsWhy says until then why it is not known.
+  var datasets = [], datasetsWhy = 'Loading…';
+  // Removes the saved copy of every dataset without a profile in storage: after a delete, and at each start,
+  // because sw.js may save a copy again when it was still refreshing it. A profile whose delete could not
+  // be saved comes back at the next start, so its copy stays.
+  function dropCopies() {
+    if (!('caches' in window)) return;
+    ownCache().then(function (c) {
+      var ids = load().profiles.map(function (p) { return p.id; });
+      return Promise.all(datasets.map(function (d) { return isObject(d) && typeof d.file === 'string' && ids.indexOf(d.id) === -1 && c.delete(d.file); }));
+    }).catch(function () {});
+  }
+  // Points items at the current profile's list and redraws what depends on it, or shows that the list
+  // is still loading or why it did not load. Ticked packs are only checked against a list that has items.
+  function showItems() {
+    var list = lists[store.current], error = list ? '' : listErrors[store.current];
+    items = list || [];
+    $('loadError').textContent = error || '';
+    $('loadError').hidden = !error;
+    if (items.length) {
+      var before = data.settings.packs.join();
+      cleanPacks();
+      if (data.settings.packs.join() !== before) save();
+    }
+    renderCountLine();
+    renderSettings();
+    $('datasetBtn').disabled = !items.length;
+    $('learnStart').disabled = !items.length;
+    $('quizStart').disabled = !items.length;
+    // As Hangul Quiz: four options need at least four items.
+    $('choiceStart').disabled = items.length < 4;
+    renderTiles();
+    renderChoiceTiles();
+  }
+  // Loads the file of a dataset in datasets.json: its items, its text and its file name.
+  function loadSet(set) {
+    return loadFile(set.file, 'text').then(function (t) { return { list: toItems(parseCSV(t), set.file), text: t, file: set.file }; });
+  }
+  // Makes a dataset from loadSet the one of the profile with this id, also offline.
+  function keepSet(id, loaded) {
+    lists[id] = loaded.list;
+    if (store.profiles.filter(function (p) { return p.id === id && updateKorean(p); }).length) save();
+    saveCopy(id, loaded.file, loaded.text);
+  }
+  // Loads the dataset of profile p. The error of a profile that is not current is only kept.
+  function loadList(p, sets) {
+    var set = sets.filter(function (d) { return isObject(d) && d.id === p.id && typeof d.file === 'string'; })[0];
+    var loading = set ? loadSet(set) : Promise.reject(new Error('datasets.json has no file for ' + p.name + '.'));
+    loading.then(function (loaded) {
+      keepSet(p.id, loaded);
+    }).catch(function (e) {
+      listErrors[p.id] = e.message;
+    }).then(function () {
+      if (p.id === store.current) showItems();
+      renderCounts();
+    });
+  }
+  loadFile('datasets.json', 'json').then(function (sets) {
+    if (!Array.isArray(sets)) throw new Error('datasets.json is not a list of datasets.');
+    datasets = sets;
+    datasetsWhy = '';
+    makeAddRows();
+    store.profiles.forEach(function (p) { loadList(p, sets); });
+    dropCopies();
+  }).catch(function (e) {
+    store.profiles.forEach(function (p) { listErrors[p.id] = e.message; });
+    $('addNote').textContent = datasetsWhy = e.message;
+    updateImportLists();
+    showItems();
+    renderCounts();
+  });
+  fetch('rules.json').then(function (r) {
+    if (!r.ok) throw new Error('Could not load rules.json (' + r.status + ').');
+    return r.json();
+  }).then(function (j) {
+    if (!Array.isArray(j)) throw new Error('rules.json is not a list of rules.');
+    rules = j;
+    renderRules();
+  }).catch(function (e) {
+    $('rulesInfo').hidden = true;
+    $('rulesError').textContent = e.message || 'Could not load rules.json.';
+    $('rulesError').hidden = false;
+  });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+  restoreFiles();
+})();
+</script>
+</body>
+</html>
