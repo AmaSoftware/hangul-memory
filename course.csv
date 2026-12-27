@@ -1,11 +1,11 @@
-ID,Pack,Type,Korean,Romanisation,Romanisation (syllables),Pronunciation (Polish),English,Category,Not with,Not tiles
-K0001,1,set phrase,안녕하세요,annyeonghaseyo,an-nyeong-ha-se-yo,an-njong-ha-se-jo,Hello,01 Greetings,,네
-K0002,1,set phrase,감사합니다,gamsahamnida,gam-sa-ham-ni-da,kam-sa-ham-ni-da,Thank you,01 Greetings,,네 너 전
-K0003,1,set phrase,죄송합니다,joesonghamnida,joe-song-ham-ni-da,człe-soong-ham-ni-da,I'm sorry,01 Greetings,,네 너 전 구
-K0004,1,set phrase,저기요,jeogiyo,jeo-gi-yo,czo-gi-jo,Excuse me (to get attention),01 Greetings,,네 여
-K0005,1,word,네,ne,ne,ne,Yes,01 Greetings,,
-K0006,1,word,아니요,aniyo,a-ni-yo,a-ni-jo,No,01 Greetings,,네 에 예
-K0007,1,set phrase,안녕히 가세요,annyeonghi gaseyo,an-nyeong-hi ga-se-yo,an-njong-hi ga-se-jo,Goodbye (to someone leaving),01 Greetings,K0008,네
-K0008,1,set phrase,안녕히 계세요,annyeonghi gyeseyo,an-nyeong-hi gye-se-yo,an-njong-hi gje-se-jo,Goodbye (to someone staying),01 Greetings,K0007,네
-K0009,1,set phrase,괜찮아요,gwaenchanayo,gwaen-cha-na-yo,kłen-cia-na-jo,It's okay,01 Greetings,,네 전 다 이 저
-K0010,1,set phrase,잠시만요,jamsimanyo,jam-si-man-yo,czam-si-man-jo,Just a moment,01 Greetings,,네 저
+ID,Pack,Type,Korean,Romanisation,Romanisation (syllables),Pronunciation (Polish),English,Category,Not with,Not tiles,Picture
+K0001,1,set phrase,안녕하세요,annyeonghaseyo,an-nyeong-ha-se-yo,an-njong-ha-se-jo,Hello,01 Greetings,,네,K0001.jpg
+K0002,1,set phrase,감사합니다,gamsahamnida,gam-sa-ham-ni-da,kam-sam-ni-da,Thank you,01 Greetings,,네 너 전,K0002.jpg
+K0003,1,set phrase,죄송합니다,joesonghamnida,joe-song-ham-ni-da,cze-song-nam-ni-da,I'm sorry,01 Greetings,,네 너 전 구,K0003.jpg
+K0004,1,set phrase,저기요,jeogiyo,jeo-gi-yo,czo-gi-jo,Excuse me (to get attention),01 Greetings,,네 여,K0004.jpg
+K0005,1,word,네,ne,ne,ne,Yes,01 Greetings,,,
+K0006,1,word,아니요,aniyo,a-ni-yo,a-ni-jo,No,01 Greetings,,네 에 예,
+K0007,1,set phrase,안녕히 가세요,annyeonghi gaseyo,an-nyeong-hi ga-se-yo,an-njong-hi ga-se-jo,Goodbye (to someone leaving),01 Greetings,K0008,네,K0007.jpg
+K0008,1,set phrase,안녕히 계세요,annyeonghi gyeseyo,an-nyeong-hi gye-se-yo,an-njong-hi gje-se-jo,Goodbye (to someone staying),01 Greetings,K0007,네,K0008.jpg
+K0009,1,set phrase,괜찮아요,gwaenchanayo,gwaen-cha-na-yo,ken-cza-na-jo,It's okay,01 Greetings,,네 전 다 이 저,K0009.jpg
+K0010,1,set phrase,잠시만요,jamsimanyo,jam-si-man-yo,czam-shi-man-jo,Just a moment,01 Greetings,,네 저,K0010.jpg

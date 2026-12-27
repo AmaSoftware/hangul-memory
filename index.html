@@ -153,6 +153,11 @@ h2{margin:0;font-size:28px;font-weight:700}
 .face .say{font-size:17px;line-height:1.35;color:var(--muted)}
 /* A word stays on one line, unless it alone is wider than the card. */
 .face .w{display:inline-block;max-width:100%}
+/* With a picture on the back the card keeps its height: a long text makes the picture smaller. */
+.big.pics{height:384px;padding:16px 20px}
+.big.pics .face{max-height:100%}
+.face .pic{flex:0 1 200px;min-height:0;width:200px;object-fit:contain;border-radius:18px}
+.pic[hidden]{display:none}
 
 /* ========== Quiz ========== */
 /* The card with the number to do today. */
@@ -197,6 +202,10 @@ h2{margin:0;font-size:28px;font-weight:700}
    a mistake, so it is always green, as the right option is; only the word and the box are orange then. */
 #chAnswer{border-radius:14px;padding:10px 16px;display:flex;flex-direction:column;gap:2px;text-align:center;overflow-wrap:anywhere}
 #chAnswer[hidden]{display:none}
+/* With a picture: the picture on the left, the texts next to it. */
+#chAnswer.pics{display:grid;grid-template-columns:132px minmax(0,1fr);column-gap:14px;align-items:center;padding:10px}
+#chAnswer .texts{display:flex;flex-direction:column;gap:2px;min-width:0}
+#chAnswer .pic{width:132px;height:132px;border-radius:10px}
 #chAnswer .result{font-size:16px;font-weight:700;line-height:1.2}
 #chAnswer .ko{font-size:22px;font-weight:700;line-height:1.3;word-break:keep-all}
 #chAnswer .r{font-size:16px;font-weight:600}
@@ -274,6 +283,7 @@ h2{margin:0;font-size:28px;font-weight:700}
           <span class="en" id="learnEn"></span>
         </span>
         <span class="face" id="learnBack" hidden>
+          <img class="pic" id="learnPic" alt="" hidden>
           <span class="ko" lang="ko" id="learnKo"></span>
           <span class="rom" id="learnRom"></span>
           <span class="say" id="learnSay"></span>
@@ -642,7 +652,8 @@ h2{margin:0;font-size:28px;font-weight:700}
       out.push({ id: id, pack: /^\d+$/.test(pack) ? +pack : 0, type: cell('type'), korean: cell('korean'),
         romanisation: cell('romanisation'), syllables: cell('romanisation (syllables)') || cell('romanisation'),
         pronunciation: cell('pronunciation (polish)'), english: cell('english'), category: cell('category'),
-        notWith: list('not with'), notTiles: list('not tiles') });
+        notWith: list('not with'), notTiles: list('not tiles'),
+        picture: /^[\w-]+\.jpg$/.test(cell('picture')) ? 'pictures/' + cell('picture') : '' });
     });
     return out;
   }
@@ -805,11 +816,16 @@ h2{margin:0;font-size:28px;font-weight:700}
     $('learnRom').hidden = !item.syllables;
     $('learnSay').innerHTML = romWords(item.pronunciation);
     $('learnSay').hidden = !item.pronunciation;
+    // Loaded with the front, so that it is there when the card is turned.
+    $('learnPic').hidden = !item.picture;
+    if (item.picture) $('learnPic').src = item.picture; else $('learnPic').removeAttribute('src');
     $('learnFront').hidden = false;
     $('learnBack').hidden = true;
     $('learnPrev').disabled = pos === 0;
     $('learnNext').textContent = pos === deck.length - 1 ? 'Done' : 'Next';
   }
+  // A picture that is not on the phone and cannot be loaded leaves no empty place.
+  $('learnPic').addEventListener('error', function () { $('learnPic').hidden = true; });
   $('learnPrev').addEventListener('click', function () {
     if (pos > 0) { pos--; showCard(); }
   });
@@ -836,6 +852,7 @@ h2{margin:0;font-size:28px;font-weight:700}
     deck = orderItems(items, data.settings, data.stats);
     if (!deck.length) return;
     pos = 0;
+    $('learnCard').classList.toggle('pics', deck.some(function (i) { return i.picture; }));
     $('learnSetup').hidden = true;
     $('learnDeck').hidden = false;
     showCard();
@@ -1184,8 +1201,9 @@ h2{margin:0;font-size:28px;font-weight:700}
   // chSession: {practice, qs, i, correct, missed}; null when no quiz is running. qs are the items, fixed at Start.
   // chTiles: the texts on the tiles of the question; empty when it has options. chBuilt: which of them are in the
   // answer line, by their place in chTiles, because two can have the same text.
-  // chBusy: the question is answered. chPending: the timer that moves on after a right answer.
-  var MOST_QUESTIONS = 10, CHOICE_PAUSE = 700;
+  // chBusy: the question is answered. chPending: the timer that moves on after a right answer; an answer with a
+  // picture stays longer, so that there is time to look at it.
+  var MOST_QUESTIONS = 10, CHOICE_PAUSE = 700, PICTURE_PAUSE = 2000;
   var chSession = null, chTiles = [], chBuilt = [], chBusy = false, chPending = null;
 
   // For 350 ms after the view in Quiz changed, no tap on it counts: it was meant for what was there before.
@@ -1241,6 +1259,7 @@ h2{margin:0;font-size:28px;font-weight:700}
   function renderChoiceQ() {
     var q = chSession.qs[chSession.i], step = window.plan.stepOf(data, q), korean = step === 1;
     chBusy = false;
+    if (q.picture) new Image().src = q.picture; // so that it is there with the answer
     chBuilt = [];
     chTiles = step === 3 ? window.plan.tiles(items, q, Math.random) : [];
     $('chCount').textContent = (chSession.i + 1) + ' / ' + chSession.qs.length;
@@ -1323,11 +1342,14 @@ h2{margin:0;font-size:28px;font-weight:700}
     chBusy = true;
     answerQuiz(q, right);
     if (right) chSession.correct++; else chSession.missed.push({ item: q, given: given });
-    $('chAnswer').innerHTML = '<span class="result">' + LABELS[right ? 'correct' : 'wrong'] + '</span>' + koWithRom(q);
+    var texts = '<span class="result">' + LABELS[right ? 'correct' : 'wrong'] + '</span>' + koWithRom(q);
+    $('chAnswer').classList.toggle('pics', !!q.picture);
+    $('chAnswer').innerHTML = !q.picture ? texts : '<img class="pic" alt="" src="' + esc(q.picture) + '"><span class="texts">' + texts + '</span>';
+    if (q.picture) $('chAnswer').firstElementChild.onerror = function () { this.remove(); $('chAnswer').classList.remove('pics'); };
     $('chAnswer').setAttribute('data-result', right ? 'correct' : 'wrong');
     $('chAnswer').hidden = false;
     chSay((right ? 'Correct. ' : 'Wrong. ') + koText(q.korean));
-    if (right) chPending = setTimeout(choiceMove, CHOICE_PAUSE);
+    if (right) chPending = setTimeout(choiceMove, q.picture ? PICTURE_PAUSE : CHOICE_PAUSE);
     else { $('choiceNext').hidden = false; choiceChanged(); }
     // With long texts on a small screen the answer or Next can lie behind the tab bar.
     var below = $(right ? 'chAnswer' : 'choiceNext').getBoundingClientRect().bottom + 10 - document.querySelector('.tabbar').getBoundingClientRect().top;
@@ -2109,6 +2131,21 @@ h2{margin:0;font-size:28px;font-weight:700}
       });
     }).catch(function () {});
   }
+  // Saves the pictures of a list for use offline, one after the other, before they are seen. As in restoreFiles, a
+  // copy that is there stays, and a picture that cannot be fetched now is tried again at the next start.
+  function savePictures(list) {
+    if (!('caches' in window) || !('serviceWorker' in navigator)) return;
+    var names = Array.from(new Set(list.map(function (i) { return i.picture; }).filter(Boolean)));
+    navigator.serviceWorker.ready.then(ownCache).then(function (c) {
+      return names.reduce(function (before, name) {
+        return before.then(function () { return c.match(name); }).then(function (saved) {
+          return saved || fetch(name).then(function (r) {
+            return r.ok && c.match(name).then(function (now) { return now || c.put(name, r); });
+          });
+        }).catch(function () {});
+      }, Promise.resolve());
+    }).catch(function () {});
+  }
   // The list in datasets.json, empty until it has loaded; datasetsWhy says until then why it is not known.
   var datasets = [], datasetsWhy = 'Loading…';
   // Removes the saved copy of every dataset without a profile in storage: after a delete, and at each start,
@@ -2152,6 +2189,7 @@ h2{margin:0;font-size:28px;font-weight:700}
     lists[id] = loaded.list;
     if (store.profiles.filter(function (p) { return p.id === id && updateKorean(p); }).length) save();
     saveCopy(id, loaded.file, loaded.text);
+    savePictures(loaded.list);
   }
   // Loads the dataset of profile p. The error of a profile that is not current is only kept.
   function loadList(p, sets) {
