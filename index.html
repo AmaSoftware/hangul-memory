@@ -153,7 +153,7 @@ h2{margin:0;font-size:28px;font-weight:700}
 .face .say{font-size:17px;line-height:1.35;color:var(--muted)}
 /* A word stays on one line, unless it alone is wider than the card. */
 .face .w{display:inline-block;max-width:100%}
-/* With a picture on the back the card keeps its height: a long text makes the picture smaller. */
+/* The picture is on both sides. The card keeps its height: a long text makes the picture smaller. */
 .big.pics{height:384px;padding:16px 20px}
 .big.pics .face{max-height:100%}
 .face .pic{flex:0 1 200px;min-height:0;width:200px;object-fit:contain;border-radius:18px}
@@ -280,6 +280,7 @@ h2{margin:0;font-size:28px;font-weight:700}
       <p class="note" id="learnCounter"></p>
       <button type="button" class="big" id="learnCard">
         <span class="face" id="learnFront">
+          <img class="pic" id="learnPicFront" alt="" hidden>
           <span class="en" id="learnEn"></span>
         </span>
         <span class="face" id="learnBack" hidden>
@@ -807,6 +808,8 @@ h2{margin:0;font-size:28px;font-weight:700}
   // ---------- learn ----------
   // The deck is every item of the chosen packs, in the chosen order (no count limit).
   var deck = [], pos = 0;
+  // The same picture on the front and on the back.
+  var PICS = ['learnPicFront', 'learnPic'];
   function showCard() {
     var item = deck[pos];
     $('learnCounter').textContent = (pos + 1) + ' / ' + deck.length;
@@ -816,16 +819,17 @@ h2{margin:0;font-size:28px;font-weight:700}
     $('learnRom').hidden = !item.syllables;
     $('learnSay').innerHTML = romWords(item.pronunciation);
     $('learnSay').hidden = !item.pronunciation;
-    // Loaded with the front, so that it is there when the card is turned.
-    $('learnPic').hidden = !item.picture;
-    if (item.picture) $('learnPic').src = item.picture; else $('learnPic').removeAttribute('src');
+    PICS.forEach(function (id) {
+      $(id).hidden = !item.picture;
+      if (item.picture) $(id).src = item.picture; else $(id).removeAttribute('src');
+    });
     $('learnFront').hidden = false;
     $('learnBack').hidden = true;
     $('learnPrev').disabled = pos === 0;
     $('learnNext').textContent = pos === deck.length - 1 ? 'Done' : 'Next';
   }
   // A picture that is not on the phone and cannot be loaded leaves no empty place.
-  $('learnPic').addEventListener('error', function () { $('learnPic').hidden = true; });
+  PICS.forEach(function (id) { $(id).addEventListener('error', function () { $(id).hidden = true; }); });
   $('learnPrev').addEventListener('click', function () {
     if (pos > 0) { pos--; showCard(); }
   });
