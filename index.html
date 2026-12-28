@@ -58,6 +58,8 @@ h1{margin:0;font-size:28px;font-weight:700}
 .tile b{font-size:22px}.tile span{font-size:12px;color:var(--muted)}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#E6E9F2;padding:4px;border-radius:14px}
 .seg button{height:48px;border:0;border-radius:11px;background:transparent;font-size:17px;font-weight:600;color:var(--ink)}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg.two button{font-size:15px;padding:0 4px}
 .seg button[aria-pressed="true"]{background:var(--card);color:var(--accent);font-weight:700;box-shadow:0 1px 3px rgba(20,30,60,.12)}
 .primary{height:58px;border:0;border-radius:16px;background:var(--accent);color:#fff;font-size:18px;font-weight:700}
 .secondary{height:50px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font-size:16px;font-weight:600}
@@ -265,12 +267,12 @@ h2{margin:0;font-size:28px;font-weight:700}
     <!-- How the app works, the same in every profile. The numbers are those in the plan below. -->
     <div class="rules" id="rulesList">
       <article class="card rule"><h2>Profiles</h2><p>Each profile has its own words, statistics and daily plan. Nothing you do in one changes another. Tap the profile name at the top to switch.</p></article>
-      <article class="card rule"><h2>Exercises</h2><ul><li><b>Learn:</b> flip cards, English on the front and Korean on the back. No score.</li><li><b>Quiz:</b> the app chooses the words and brings them back at the right time.</li><li><b>Listen:</b> a button in Quiz. You hear the Korean and pick the English, with up to 10 words you have already started. The score is not kept and nothing in the Quiz plan changes.</li><li><b>Test:</b> you choose 10, 20 or 50 questions and type the Korean in Hangul. It has its own statistics and does not change the Quiz plan.</li></ul></article>
+      <article class="card rule"><h2>Exercises</h2><ul><li><b>Learn:</b> flip cards, from English to Korean or from Korean to English. No score.</li><li><b>Quiz:</b> the app chooses the words and brings them back at the right time.</li><li><b>Listen:</b> a button in Quiz. You hear the Korean and pick the English, with up to 10 words you have already started. The score is not kept and nothing in the Quiz plan changes.</li><li><b>Test:</b> you choose 10, 20 or 50 questions and type the Korean in Hangul. It has its own statistics and does not change the Quiz plan.</li></ul></article>
       <article class="card rule"><h2>The three steps in Quiz</h2><ol><li>See the Korean, pick the English.</li><li>See the English, pick the Korean.</li><li>See the English, build the Korean from tiles.</li></ol><p>A right answer moves a word up a step and a mistake moves it back one. Words of one syllable stop at step 2.</p></article>
       <article class="card rule"><h2>How the app chooses today’s words</h2><p>Words due to come back are first, then new ones: up to 5, 10 or 15 a day. You choose the number in Quiz, for each profile. One round has up to 10 questions.</p></article>
       <article class="card rule"><h2>When a word comes back</h2><p>After right answers: 1 day, 3 days, 1 week, 2 weeks, then every 30 days.</p><p>After a mistake: the next day, and the waiting times start again.</p></article>
       <article class="card rule"><h2>Practise more</h2><p>Appears when today’s words are done. It gives up to 10 words you have already started: up to 5 with the most mistakes, then those you have practised least.</p><p>A right answer here does not change when a word comes back. A mistake brings it back the next day.</p></article>
-      <article class="card rule"><h2>Sound</h2><p>The app plays your own recordings. Load them once: tap the profile name at the top, then Load recordings. They stay on this phone, work without internet and are not in the backup.</p><p>Learn has a Korean and an English button on the back of the card. Quiz says the Korean after each answer, and you can turn that off in Quiz. You hear the words also in silent mode.</p></article>
+      <article class="card rule"><h2>Sound</h2><p>The app plays your own recordings. Load them once: tap the profile name at the top, then Load recordings. They stay on this phone, work without internet and are not in the backup.</p><p>Learn has buttons to hear each card. From Korean to English it also reads the Korean aloud when a card appears. Quiz reads the Korean aloud after each answer. One switch, shown in Learn and in Quiz, turns the reading aloud off. You hear the words also in silent mode.</p></article>
     </div>
   </section>
 
@@ -278,6 +280,13 @@ h2{margin:0;font-size:28px;font-weight:700}
   <section class="panel" id="learn" role="tabpanel" aria-labelledby="tabLearn" hidden>
     <h1>Learn</h1>
     <div class="panel" id="learnSetup">
+      <div class="block">
+        <span class="label">Direction</span>
+        <div class="seg two" data-setting="learnFrom">
+          <button type="button" data-from="en">English to Korean</button>
+          <button type="button" data-from="ko">Korean to English</button>
+        </div>
+      </div>
       <div class="block">
         <span class="label">Packs</span>
         <div class="chips" data-setting="packs"></div>
@@ -288,6 +297,14 @@ h2{margin:0;font-size:28px;font-weight:700}
           <button type="button" class="mode" data-mode="random"><b>Random</b><span>Any order</span></button>
           <button type="button" class="mode" data-mode="least"><b>Least tested</b><span>Shown the fewest times first</span></button>
           <button type="button" class="mode" data-mode="failed"><b>Most failed</b><span>Highest share of failures first</span></button>
+        </div>
+      </div>
+      <!-- The same choice as in Quiz -->
+      <div class="block soundchoice" id="learnSoundChoice" hidden>
+        <span class="label">Read Korean aloud</span>
+        <div class="seg two">
+          <button type="button" data-sound="on">Sound on</button>
+          <button type="button" data-sound="off">Sound off</button>
         </div>
       </div>
       <button type="button" class="primary" id="learnStart" disabled>Start</button>
@@ -349,10 +366,10 @@ h2{margin:0;font-size:28px;font-weight:700}
         <button type="button" data-new="15">15</button>
       </div>
     </div>
-    <!-- Only with recordings of the current profile. One choice for all profiles. -->
-    <div class="block" id="soundChoice" hidden>
-      <span class="label">Korean after each answer</span>
-      <div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <!-- Only with recordings of the current profile. One choice for all profiles, the same as in Learn. -->
+    <div class="block soundchoice" id="soundChoice" hidden>
+      <span class="label">Read Korean aloud</span>
+      <div class="seg two">
         <button type="button" data-sound="on">Sound on</button>
         <button type="button" data-sound="off">Sound off</button>
       </div>
@@ -666,6 +683,9 @@ h2{margin:0;font-size:28px;font-weight:700}
     // New words a day is only there once it was chosen; until then the plan has a number for the profile.
     var chosen = [set.newADay, fallback.newADay].filter(function (n) { return window.plan.NEW_CHOICES.indexOf(n) !== -1; })[0];
     if (chosen) d.settings.newADay = chosen;
+    // The direction in Learn, also only once it was chosen; until then English to Korean.
+    var from = [set.learnFrom, fallback.learnFrom].filter(function (v) { return v === 'en' || v === 'ko'; })[0];
+    if (from) d.settings.learnFrom = from;
     return d;
   }
   // Repairs each stored profile on its own: one that is not an object starts empty. A profile
@@ -690,7 +710,7 @@ h2{margin:0;font-size:28px;font-weight:700}
     var profiles = cleanProfiles(d.profiles);
     var known = profiles.some(function (p) { return p.id === d.current; });
     var out = { version: 1, current: known ? d.current : profiles[0].id, profiles: profiles };
-    // Sound after each answer in Quiz, for all profiles. Only there once it was turned off.
+    // Reading aloud by itself, in Quiz and in Learn, for all profiles. Only there once it was turned off.
     if (d.sound === false) out.sound = false;
     return out;
   }
@@ -838,6 +858,10 @@ h2{margin:0;font-size:28px;font-weight:700}
     all('[data-setting="newADay"] button').forEach(function (b) {
       b.setAttribute('aria-pressed', String(+b.dataset.new === window.plan.newADay(data)));
     });
+    all('[data-setting="learnFrom"] button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.from === (data.settings.learnFrom || 'en')));
+    });
+    renderSound();
   }
   all('[data-setting="length"]').forEach(function (el) {
     el.addEventListener('click', function (e) {
@@ -849,6 +873,12 @@ h2{margin:0;font-size:28px;font-weight:700}
     el.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       data.settings.newADay = +b.dataset.new; save(); renderSettings(); renderCountLine();
+    });
+  });
+  all('[data-setting="learnFrom"]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      data.settings.learnFrom = b.dataset.from; save(); renderSettings();
     });
   });
   all('[data-setting="mode"]').forEach(function (el) {
@@ -993,6 +1023,7 @@ h2{margin:0;font-size:28px;font-weight:700}
   function renderSound() {
     $('listenStart').hidden = items.length < 4 || !listenItems().length;
     $('soundChoice').hidden = !soundItems().length;
+    $('learnSoundChoice').hidden = !soundItems().length || data.settings.learnFrom !== 'ko';
     all('[data-sound]').forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.sound === 'off') === (store.sound === false))); });
     $('recCounts').innerHTML = !sounds.count() ? 'No recordings on this phone yet.' : store.profiles.map(function (p) {
       var list = lists[p.id] || [], here = list.reduce(function (n, i) { return n + sounds.has(i, 'KO') + sounds.has(i, 'EN'); }, 0);
@@ -1000,10 +1031,12 @@ h2{margin:0;font-size:28px;font-weight:700}
     }).join('<br>');
     $('recDelete').hidden = !sounds.count();
   }
-  $('soundChoice').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.sound === 'off') store.sound = false; else delete store.sound;
-    save(); renderSound();
+  all('.soundchoice').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.sound === 'off') store.sound = false; else delete store.sound;
+      save(); renderSound();
+    });
   });
   // For the tests.
   window.currentItems = function () { return items; };
@@ -1014,7 +1047,9 @@ h2{margin:0;font-size:28px;font-weight:700}
   // ---------- learn ----------
   // The deck is every item of the chosen packs, in the chosen order (no count limit).
   var deck = [], pos = 0;
-  // The same picture on the front and on the back.
+  // The direction of this deck. English to Korean: the picture is on both sides. Korean to English: only the Korean is on
+  // the front, because the picture would give the meaning away, and it is read aloud when the card appears.
+  var fromKorean = false;
   var PICS = ['learnPicFront', 'learnPic'];
   function showCard() {
     var item = deck[pos];
@@ -1026,7 +1061,7 @@ h2{margin:0;font-size:28px;font-weight:700}
     $('learnSay').innerHTML = romWords(item.pronunciation);
     $('learnSay').hidden = !item.pronunciation;
     PICS.forEach(function (id) {
-      $(id).hidden = !item.picture;
+      $(id).hidden = !item.picture || fromKorean && id === 'learnPicFront';
       if (item.picture) $(id).src = item.picture; else $(id).removeAttribute('src');
     });
     $('learnFront').hidden = false;
@@ -1035,20 +1070,23 @@ h2{margin:0;font-size:28px;font-weight:700}
     sounds.stop();
     sounds.ready(item);
     learnSound();
+    if (fromKorean && store.sound !== false && sounds.has(item, 'KO')) learnSay('KO');
     $('learnNext').textContent = pos === deck.length - 1 ? 'Done' : 'Next';
   }
-  // The buttons of the card's recordings, only on its back.
+  // The buttons of the card's recordings: both on its back, and on a Korean front the Korean one.
   function learnSound() {
     ['KO', 'EN'].forEach(function (l) {
-      $('learnSay' + l).classList.toggle('off', $('learnBack').hidden || !sounds.has(deck[pos], l));
+      $('learnSay' + l).classList.toggle('off', $('learnBack').hidden && !(fromKorean && l === 'KO') || !sounds.has(deck[pos], l));
     });
     soundNote('learnDeck');
   }
+  function learnSay(l) {
+    var item = deck[pos];
+    soundNote('learnDeck');
+    say(item, l).then(function (how) { if (deck[pos] === item) soundNote('learnDeck', how); });
+  }
   ['KO', 'EN'].forEach(function (l) {
-    $('learnSay' + l).addEventListener('click', function () {
-      soundNote('learnDeck');
-      say(deck[pos], l).then(function (how) { soundNote('learnDeck', how); });
-    });
+    $('learnSay' + l).addEventListener('click', function () { learnSay(l); });
   });
   // A picture that is not on the phone and cannot be loaded leaves no empty place.
   PICS.forEach(function (id) { $(id).addEventListener('error', function () { $(id).hidden = true; }); });
@@ -1069,18 +1107,21 @@ h2{margin:0;font-size:28px;font-weight:700}
   });
   // End leaves the deck at any card and returns to the settings view, as Done does.
   $('learnEnd').addEventListener('click', endDeck);
-  // Tapping the card switches between the front (English) and the back (Korean, romanisation by syllables, how it sounds).
+  // Tapping the card switches between the front (one language) and the back (the other, romanisation by syllables, how it sounds).
   $('learnCard').addEventListener('click', function () {
     var back = $('learnFront').hidden;
     $('learnFront').hidden = !back;
     $('learnBack').hidden = back;
-    sounds.stop();
+    if (!fromKorean) sounds.stop(); // a word read aloud is heard to its end
     learnSound();
   });
   $('learnStart').addEventListener('click', function () {
     deck = orderItems(items, data.settings, data.stats);
     if (!deck.length) return;
     pos = 0;
+    fromKorean = data.settings.learnFrom === 'ko';
+    $('learnFront').appendChild($(fromKorean ? 'learnKo' : 'learnEn'));
+    $('learnBack').insertBefore($(fromKorean ? 'learnEn' : 'learnKo'), $('learnRom'));
     $('learnCard').classList.toggle('pics', deck.some(function (i) { return i.picture; }));
     $('learnSound').hidden = !deck.some(function (i) { return sounds.has(i, 'KO') || sounds.has(i, 'EN'); });
     $('learnSetup').hidden = true;
