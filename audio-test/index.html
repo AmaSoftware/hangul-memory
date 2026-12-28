@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sound test">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Sound test</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 -apple-system,system-ui,sans-serif;background:#F5F6FB;color:#1B1F2A;padding:calc(20px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+main{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-size:28px;margin:0;color:#2F6B62}h2{font-size:18px;margin:0;color:#2F6B62}
+section{background:#fff;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px}
+p{margin:0}.muted{color:#5A6070;font-size:15px}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;min-height:50px;padding:0 16px;background:#E3EFEC;color:#1E4841;touch-action:manipulation}
+button.main{background:#2F6B62;color:#fff}button:disabled{opacity:.4}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#ko{font-size:32px;font-weight:700;text-align:center;word-break:keep-all}#en{font-size:20px;text-align:center}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,monospace}
+.bad{color:#A8401A}
+</style>
+</head>
+<body>
+<main>
+<h1>Sound test</h1>
+<section>
+  <h2>1. Load the recordings</h2>
+  <p id="have" aria-live="polite">Looking…</p>
+  <button class="main" id="load" type="button">Load recordings</button>
+  <input id="files" type="file" accept="audio/*,.m4a" multiple hidden>
+  <p class="muted" id="loadNote" aria-live="polite"></p>
+</section>
+<section>
+  <h2>2. Listen</h2>
+  <p id="ko" lang="ko">–</p>
+  <p id="en">–</p>
+  <div class="two"><button class="main" id="playKO" type="button" disabled>Korean</button><button class="main" id="playEN" type="button" disabled>English</button></div>
+  <button id="next" type="button" disabled>Next word</button>
+  <button id="row" type="button" disabled>Play 10 words by themselves</button>
+  <p class="muted" id="playNote" aria-live="polite"></p>
+</section>
+<section>
+  <h2>3. Result</h2>
+  <pre id="report"></pre>
+  <button id="copy" type="button">Copy the result</button>
+</section>
+<section>
+  <h2>When you have finished testing</h2>
+  <button id="wipe" type="button">Delete the recordings from this test</button>
+</section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var ITEMS = [["K0001","안녕하세요","Hello"],["K0002","감사합니다","Thank you"],["K0003","죄송합니다","I'm sorry"],["K0004","저기요","Excuse me (to get attention)"],["K0005","네","Yes"],["K0006","아니요","No"],["K0007","안녕히 가세요","Goodbye (to someone leaving)"],["K0008","안녕히 계세요","Goodbye (to someone staying)"],["K0009","괜찮아요","It's okay"],["K0010","잠시만요","Just a moment"],["W0001","한국","Korea"],["W0002","사랑해요.","I love it"],["W0003","한국을 사랑해요.","I love Korea"],["W0004","사과","Apple"],["W0005","사과 먹어요.","I eat an apple"],["W0006","이거 사과예요.","This is an apple"],["W0007","바나나","Banana"],["W0008","바나나 먹어요.","I eat a banana"],["W0009","이거 바나나예요.","This is a banana"],["W0010","딸기","Strawberry"],["W0011","딸기 먹어요.","I eat a strawberry"],["W0012","이거 딸기예요.","This is a strawberry"],["W0013","키위","Kiwi"],["W0014","키위 먹어요.","I eat a kiwi"],["W0015","이거 키위예요.","This is a kiwi"],["W0016","물","Water"],["W0017","물 마셔요.","I drink water"],["W0018","이거 물이에요.","This is water"],["W0019","커피","Coffee"],["W0020","커피 안 마셔요.","I don't drink coffee"],["W0021","이거 커피예요.","This is coffee"],["W0022","우유","Milk"],["W0023","우유 마셔요.","I drink milk"],["W0024","이거 우유예요.","This is milk"],["W0025","오렌지","Orange"],["W0026","오렌지 먹어요.","I eat an orange"],["W0027","이거 오렌지예요.","This is an orange"],["W0028","체리","Cherry"],["W0029","체리 먹어요.","I eat a cherry"],["W0030","이거 체리예요.","This is a cherry"],["W0031","파인애플","Pineapple"],["W0032","파인애플 먹어요.","I eat a pineapple"],["W0033","이거 파인애플이에요.","This is a pineapple"],["W0034","주스","Juice"],["W0035","주스 마셔요.","I drink juice"],["W0036","이거 주스예요.","This is juice"],["W0037","사과 주스","Apple juice"],["W0038","사과 주스 마셔요.","I drink apple juice"],["W0039","바나나 주스","Banana juice"],["W0040","바나나 주스 마셔요.","I drink banana juice"],["W0041","딸기 주스","Strawberry juice"],["W0042","딸기 주스 마셔요.","I drink strawberry juice"],["W0043","키위 주스","Kiwi juice"],["W0044","키위 주스 마셔요.","I drink kiwi juice"],["W0045","오렌지 주스","Orange juice"],["W0046","오렌지 주스 마셔요.","I drink orange juice"],["W0047","체리 주스","Cherry juice"],["W0048","체리 주스 마셔요.","I drink cherry juice"],["W0049","파인애플 주스","Pineapple juice"],["W0050","파인애플 주스 마셔요.","I drink pineapple juice"],["W0051","주세요.","Please give me"],["W0052","오렌지 주스 주세요.","Please give me orange juice"],["W0053","물 주세요.","Please give me water"],["W0054","사과 주스 주세요.","Please give me apple juice"]];
+  var $ = function (id) { return document.getElementById(id); };
+  var WANTED = ITEMS.length * 2, KEY = 'soundTest.v1';
+  var names = new Set(), bytes = 0, order = [], at = 0, running = false, ctx = null, current = null, ready = {}, lastError = '';
+  var log = { opened: 0, loadedOn: '', loadSeconds: 0, times: [], silence: [], offlinePlays: 0, rows: '', persisted: '?', firstDay: '' };
+  try { Object.assign(log, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+  function keep() { try { localStorage.setItem(KEY, JSON.stringify(log)); } catch (e) {} }
+  function day() { return new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+
+  // ---------- the recordings in this page's own storage ----------
+  var base = new Promise(function (yes, no) {
+    var r = indexedDB.open('sound-test', 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore('sounds'); };
+    r.onsuccess = function () { yes(r.result); };
+    r.onerror = function () { no(r.error); };
+  });
+  function store(mode, work) {
+    return base.then(function (db) {
+      return new Promise(function (yes, no) {
+        var t = db.transaction('sounds', mode), r = work(t.objectStore('sounds'));
+        t.oncomplete = function () { yes(r && r.result); };
+        t.onerror = t.onabort = function () { no(t.error); };
+      });
+    });
+  }
+  function count() {
+    return store('readonly', function (s) { return s.getAllKeys(); }).then(function (k) { names = new Set(k); show(); });
+  }
+
+  function show() {
+    var n = names.size;
+    $('have').textContent = n ? n + ' of ' + WANTED + ' recordings are saved in this page.' : 'No recordings here yet.';
+    order = ITEMS.filter(function (i) { return names.has(i[0] + '_KO') && names.has(i[0] + '_EN'); });
+    if (at >= order.length) at = 0;
+    ['playKO', 'playEN', 'next', 'row'].forEach(function (id) { $(id).disabled = !order.length || running; });
+    var i = order[at];
+    $('ko').textContent = i ? i[1] : '–';
+    $('en').textContent = i ? i[2] : '–';
+    report();
+  }
+
+  // ---------- loading ----------
+  $('load').addEventListener('click', function () { $('files').click(); });
+  $('files').addEventListener('change', function () {
+    var list = Array.from(this.files), started = performance.now(), saved = 0, strange = [], failed = [];
+    this.value = '';
+    if (!list.length) return;
+    $('load').disabled = true;
+    list.reduce(function (before, f, k) {
+      return before.then(function () {
+        var m = /(?:^|_)([KW]\d{4})_(KO|EN)\.m4a$/i.exec(f.name);
+        var name = m && m[1].toUpperCase() + '_' + m[2].toUpperCase();
+        if (!m || !ITEMS.some(function (i) { return i[0] === name.slice(0, 5); })) { strange.push(f.name); return; }
+        $('loadNote').textContent = 'Saving ' + (k + 1) + ' of ' + list.length + '…';
+        return f.arrayBuffer().then(function (b) {
+          if (!b.byteLength) throw new Error('empty');
+          return store('readwrite', function (s) { return s.put(b, name); });
+        }).then(function () { saved++; delete ready[name]; }).catch(function (e) { failed.push(f.name + ' (' + (e && e.message || e) + ')'); });
+      });
+    }, Promise.resolve()).then(function () {
+      log.loadSeconds = Math.round((performance.now() - started) / 100) / 10;
+      if (saved) { log.loadedOn = day(); log.firstDay = log.firstDay || log.loadedOn; }
+      $('loadNote').innerHTML = '';
+      $('loadNote').textContent = saved + ' saved in ' + log.loadSeconds + ' seconds.' +
+        (strange.length ? ' Not used, name not known: ' + strange.slice(0, 5).join(', ') + (strange.length > 5 ? ' and ' + (strange.length - 5) + ' more' : '') + '.' : '') +
+        (failed.length ? ' Could not be saved: ' + failed.slice(0, 5).join(', ') + '.' : '');
+      $('load').disabled = false;
+      keep();
+      // Ask for storage that the iPhone does not clear by itself.
+      return navigator.storage && navigator.storage.persist ? navigator.storage.persist() : null;
+    }).catch(function () {}).then(count).then(space).then(prepare);
+  });
+  function space() {
+    if (!navigator.storage) return;
+    return Promise.all([navigator.storage.persisted ? navigator.storage.persisted() : '?', navigator.storage.estimate ? navigator.storage.estimate() : {}]).then(function (r) {
+      log.persisted = r[0] === true ? 'yes' : r[0] === false ? 'no' : 'not known';
+      bytes = r[1].usage || 0;
+      keep(); report();
+    }).catch(function () {});
+  }
+
+  // ---------- playing ----------
+  function audio() {
+    if (!ctx) {
+      // So that the silent switch does not mute the words, where the iPhone allows it.
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    return ctx;
+  }
+  // The sound ready to play, with the silence at its start in seconds. Kept for the word shown and the next one.
+  function sound(name) {
+    return ready[name] || (ready[name] = store('readonly', function (s) { return s.get(name); }).then(function (b) {
+      if (!b) throw new Error(name + ' is not here');
+      return new Promise(function (yes, no) { var p = audio().decodeAudioData(b, yes, no); if (p && p.catch) p.catch(no); });
+    }).then(function (buffer) {
+      var d = buffer.getChannelData(0), k = 0;
+      while (k < d.length && Math.abs(d[k]) < 0.01) k++;
+      return { buffer: buffer, quiet: k < d.length ? k / buffer.sampleRate : 0 };
+    }).catch(function (e) { delete ready[name]; throw e || new Error('cannot be played'); }));
+  }
+  function prepare() {
+    if (!order.length) return;
+    var keepNow = [order[at], order[(at + 1) % order.length]].reduce(function (a, i) { return a.concat(i[0] + '_KO', i[0] + '_EN'); }, []);
+    Object.keys(ready).forEach(function (n) { if (keepNow.indexOf(n) === -1) delete ready[n]; });
+    return Promise.all(keepNow.map(function (n) { return sound(n).catch(function () {}); }));
+  }
+  function play(name, tapped) {
+    var c = audio();
+    var awake = c.state === 'running' ? Promise.resolve() : c.resume();
+    return Promise.all([sound(name), awake]).then(function (r) {
+      if (current) { try { current.onended = null; current.stop(); } catch (e) {} }
+      return new Promise(function (done) {
+        var s = current = c.createBufferSource();
+        s.buffer = r[0].buffer;
+        s.connect(c.destination);
+        s.onended = done;
+        s.start();
+        if (tapped !== undefined) {
+          log.times.push(Math.max(0, Math.round(performance.now() - tapped + 1000 * (c.outputLatency || c.baseLatency || 0))));
+          log.silence.push(Math.round(1000 * r[0].quiet));
+          log.times = log.times.slice(-200); log.silence = log.silence.slice(-200);
+        }
+        if (!navigator.onLine) log.offlinePlays++;
+        lastError = ''; keep(); report();
+        $('playNote').textContent = tapped === undefined ? '' : 'The sound started after ' + log.times[log.times.length - 1] + ' milliseconds.';
+      });
+    }).catch(function (e) {
+      lastError = name + ': ' + (e && e.message || e);
+      $('playNote').innerHTML = '<span class="bad"></span>';
+      $('playNote').firstChild.textContent = 'It did not play. ' + lastError;
+      report();
+      throw e;
+    });
+  }
+  ['KO', 'EN'].forEach(function (l) {
+    $('play' + l).addEventListener('click', function () { play(order[at][0] + '_' + l, performance.now()).catch(function () {}); });
+  });
+  $('next').addEventListener('click', function () { at = (at + 1) % order.length; $('playNote').textContent = ''; show(); prepare(); });
+  // One tap, then ten words without a tap: what an exercise that speaks by itself needs.
+  $('row').addEventListener('click', function () {
+    var n = 0, total = Math.min(10, order.length);
+    running = true; show();
+    (function one() {
+      if (n === total) return Promise.resolve();
+      $('playNote').textContent = 'Word ' + (n + 1) + ' of ' + total;
+      var word = order[at][0];
+      return play(word + '_KO').then(function () { return play(word + '_EN'); }).then(function () {
+        n++; at = (at + 1) % order.length; show(); prepare();
+        return new Promise(function (go) { setTimeout(go, 700); });
+      }).then(one);
+    })().then(function () { log.rows = 'all ' + total + ' played'; $('playNote').textContent = 'All ' + total + ' words played.'; },
+      function () { log.rows = 'stopped after ' + n; }).then(function () { running = false; keep(); show(); });
+  });
+
+  // ---------- result ----------
+  function middle(a) { var b = a.slice().sort(function (x, y) { return x - y; }); return b.length ? b[Math.floor(b.length / 2)] : '–'; }
+  function report() {
+    var home = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+    var ios = /OS (\d+[_\d]*) like Mac/.exec(navigator.userAgent), safari = /Version\/([\d.]+)/.exec(navigator.userAgent);
+    $('report').textContent = [
+      'Recordings here: ' + names.size + ' of ' + WANTED,
+      'First loaded: ' + (log.firstDay || '–') + ', now: ' + day(),
+      'Last loading: ' + (log.loadSeconds ? log.loadSeconds + ' s' : '–'),
+      'Permanent storage: ' + log.persisted,
+      'Space used: ' + (bytes ? (bytes / 1048576).toFixed(1) + ' MB' : '–'),
+      'Sounds tapped: ' + log.times.length,
+      'Start, typical: ' + middle(log.times) + ' ms, slowest: ' + (log.times.length ? Math.max.apply(null, log.times) : '–') + ' ms',
+      'Silence in the recording: ' + middle(log.silence) + ' ms',
+      'Played without internet: ' + log.offlinePlays,
+      '10 by themselves: ' + (log.rows || '–'),
+      'From the home screen: ' + (home ? 'yes' : 'no'),
+      'Opened: ' + log.opened + ' times',
+      'Version: ' + (ios ? 'iOS ' + ios[1].replace(/_/g, '.') : 'not an iPhone') + (safari ? ', Safari ' + safari[1] : ''),
+      lastError ? 'Last problem: ' + lastError : 'Problems: none'
+    ].join('\n');
+  }
+  $('copy').addEventListener('click', function () {
+    var b = this;
+    navigator.clipboard.writeText($('report').textContent).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Not copied, take a screenshot'; })
+      .then(function () { setTimeout(function () { b.textContent = 'Copy the result'; }, 2000); });
+  });
+  $('wipe').addEventListener('click', function () {
+    if (!confirm('Delete the recordings from this test page? Your files in iCloud Drive stay.')) return;
+    store('readwrite', function (s) { return s.clear(); }).then(function () { ready = {}; $('loadNote').textContent = ''; return count(); }).then(space);
+  });
+
+  log.opened++; keep(); show();
+  count().then(space).catch(function (e) { lastError = 'storage: ' + (e && e.message || e); report(); });
+  // Prepared at the first touch, before a button is tapped: sound is only allowed after a touch.
+  document.addEventListener('pointerdown', function () { prepare(); }, { once: true });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>
