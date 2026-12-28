@@ -157,6 +157,16 @@ h2{margin:0;font-size:28px;font-weight:700}
 .face .pic{flex:0 1 200px;min-height:0;width:200px;object-fit:contain;border-radius:18px}
 .pic[hidden]{display:none}
 
+/* Sound: the two buttons under the card. On its front they keep their place, unseen, so nothing moves when it turns. */
+.sound{display:flex;align-items:center;justify-content:center;gap:10px}
+.sound svg{flex:none}
+#learnSound[hidden]{display:none}
+#learnSound button.off{visibility:hidden}
+#learn:has(#learnSound:not([hidden])) #learnDeck:not([hidden]){gap:12px}
+#learn:has(#learnDeck:not([hidden]) #learnSound:not([hidden])) > h1{display:none}
+.soundnote{color:var(--bad);text-align:center}
+.soundnote[hidden]{display:none}
+
 /* ========== Quiz ========== */
 /* The card with the number to do today. */
 .today{padding:22px 24px;display:flex;flex-direction:column;gap:4px}
@@ -165,13 +175,14 @@ h2{margin:0;font-size:28px;font-weight:700}
 .today b.text{font-size:24px;line-height:1.3}
 #choice button[hidden]{display:none}
 /* Question view. The heading of the tab makes room for the tiles, so that a question needs no scrolling. */
-#choice:has(#choiceRun:not([hidden])) > h1{display:none}
-#choiceRun{gap:10px}
-#choiceRun .bar .fill{transition:width .2s}
-#choiceRun .qword{min-height:104px;padding:10px 20px}
+#choice:has(:is(#choiceRun,#listenRun):not([hidden])) > h1{display:none}
+#choiceRun,#listenRun{gap:10px}
+:is(#choiceRun,#listenRun) .bar .fill{transition:width .2s}
+:is(#choiceRun,#listenRun) .qword{min-height:104px;padding:10px 20px}
 #chWord{font-size:26px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
 #chWord.ko{font-size:40px;line-height:1.2}
 #chWord.long{font-size:28px;line-height:1.3}
+#lsPlay{width:100%;height:72px;border:0;background:transparent;color:var(--accent);font-size:20px;font-weight:700}
 .opts{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .opts[hidden]{display:none}
 .opt{min-height:56px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 12px;color:var(--ink)}
@@ -198,21 +209,21 @@ h2{margin:0;font-size:28px;font-weight:700}
 #chLine[data-result="wrong"] .piece{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
 /* The word Correct or Wrong, the Korean and its romanisation after an answer. The Korean is the right one also after
    a mistake, so it is always green, as the right option is; only the word and the box are orange then. */
-#chAnswer{border-radius:14px;padding:10px 16px;display:flex;flex-direction:column;gap:2px;text-align:center;overflow-wrap:anywhere}
-#chAnswer[hidden]{display:none}
+:is(#chAnswer,#lsAnswer){border-radius:14px;padding:10px 16px;display:flex;flex-direction:column;gap:2px;text-align:center;overflow-wrap:anywhere}
+:is(#chAnswer,#lsAnswer)[hidden]{display:none}
 /* With a picture: the picture on the left, the texts next to it. */
-#chAnswer.pics{display:grid;grid-template-columns:132px minmax(0,1fr);column-gap:14px;align-items:center;padding:10px}
-#chAnswer .texts{display:flex;flex-direction:column;gap:2px;min-width:0}
-#chAnswer .pic{width:132px;height:132px;border-radius:10px}
-#chAnswer .result{font-size:16px;font-weight:700;line-height:1.2}
-#chAnswer .ko{font-size:22px;font-weight:700;line-height:1.3;word-break:keep-all}
-#chAnswer .r{font-size:16px;font-weight:600}
-#chAnswer .r .w{white-space:nowrap}
-#chAnswer{color:var(--ok)}
-#chAnswer[data-result="correct"]{background:var(--ok-soft)}
-#chAnswer[data-result="wrong"]{background:var(--bad-soft)}
-#chAnswer[data-result="wrong"] .result{color:var(--bad)}
-#chMissed .p .ko{font-size:16px}
+:is(#chAnswer,#lsAnswer).pics:not([hidden]){display:grid;grid-template-columns:132px minmax(0,1fr);column-gap:14px;align-items:center;padding:10px}
+:is(#chAnswer,#lsAnswer) .texts{display:flex;flex-direction:column;gap:2px;min-width:0}
+:is(#chAnswer,#lsAnswer) .pic{width:132px;height:132px;border-radius:10px}
+:is(#chAnswer,#lsAnswer) .result{font-size:16px;font-weight:700;line-height:1.2}
+:is(#chAnswer,#lsAnswer) .ko{font-size:22px;font-weight:700;line-height:1.3;word-break:keep-all}
+:is(#chAnswer,#lsAnswer) .r{font-size:16px;font-weight:600}
+:is(#chAnswer,#lsAnswer) .r .w{white-space:nowrap}
+:is(#chAnswer,#lsAnswer){color:var(--ok)}
+:is(#chAnswer,#lsAnswer)[data-result="correct"]{background:var(--ok-soft)}
+:is(#chAnswer,#lsAnswer)[data-result="wrong"]{background:var(--bad-soft)}
+:is(#chAnswer,#lsAnswer)[data-result="wrong"] .result{color:var(--bad)}
+:is(#chMissed,#lsMissed) .p .ko{font-size:16px}
 /* Only for a screen reader: the answer so far and the results. */
 #chSay{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
@@ -254,11 +265,12 @@ h2{margin:0;font-size:28px;font-weight:700}
     <!-- How the app works, the same in every profile. The numbers are those in the plan below. -->
     <div class="rules" id="rulesList">
       <article class="card rule"><h2>Profiles</h2><p>Each profile has its own words, statistics and daily plan. Nothing you do in one changes another. Tap the profile name at the top to switch.</p></article>
-      <article class="card rule"><h2>Exercises</h2><ul><li><b>Learn:</b> flip cards, English on the front and Korean on the back. No score.</li><li><b>Quiz:</b> the app chooses the words and brings them back at the right time.</li><li><b>Test:</b> you choose 10, 20 or 50 questions and type the Korean in Hangul. It has its own statistics and does not change the Quiz plan.</li></ul></article>
+      <article class="card rule"><h2>Exercises</h2><ul><li><b>Learn:</b> flip cards, English on the front and Korean on the back. No score.</li><li><b>Quiz:</b> the app chooses the words and brings them back at the right time.</li><li><b>Listen:</b> a button in Quiz. You hear the Korean and pick the English, with up to 10 words you have already started. The score is not kept and nothing in the Quiz plan changes.</li><li><b>Test:</b> you choose 10, 20 or 50 questions and type the Korean in Hangul. It has its own statistics and does not change the Quiz plan.</li></ul></article>
       <article class="card rule"><h2>The three steps in Quiz</h2><ol><li>See the Korean, pick the English.</li><li>See the English, pick the Korean.</li><li>See the English, build the Korean from tiles.</li></ol><p>A right answer moves a word up a step and a mistake moves it back one. Words of one syllable stop at step 2.</p></article>
       <article class="card rule"><h2>How the app chooses today’s words</h2><p>Words due to come back are first, then new ones: up to 5, 10 or 15 a day. You choose the number in Quiz, for each profile. One round has up to 10 questions.</p></article>
       <article class="card rule"><h2>When a word comes back</h2><p>After right answers: 1 day, 3 days, 1 week, 2 weeks, then every 30 days.</p><p>After a mistake: the next day, and the waiting times start again.</p></article>
       <article class="card rule"><h2>Practise more</h2><p>Appears when today’s words are done. It gives up to 10 words you have already started: up to 5 with the most mistakes, then those you have practised least.</p><p>A right answer here does not change when a word comes back. A mistake brings it back the next day.</p></article>
+      <article class="card rule"><h2>Sound</h2><p>The app plays your own recordings. Load them once: tap the profile name at the top, then Load recordings. They stay on this phone, work without internet and are not in the backup.</p><p>Learn has a Korean and an English button on the back of the card. Quiz says the Korean after each answer, and you can turn that off in Quiz. You hear the words also in silent mode.</p></article>
     </div>
   </section>
 
@@ -294,6 +306,11 @@ h2{margin:0;font-size:28px;font-weight:700}
           <span class="say" id="learnSay"></span>
         </span>
       </button>
+      <div class="nav" id="learnSound" hidden>
+        <button type="button" class="secondary sound" id="learnSayKO" style="height:50px" aria-label="Play the Korean"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Korean</button>
+        <button type="button" class="secondary sound" id="learnSayEN" style="height:50px" aria-label="Play the English"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>English</button>
+      </div>
+      <p class="note soundnote" hidden></p>
       <div class="nav">
         <button type="button" class="secondary" id="learnPrev">Previous</button>
         <button type="button" class="primary" id="learnNext">Next</button>
@@ -321,6 +338,7 @@ h2{margin:0;font-size:28px;font-weight:700}
     <div class="actions">
       <button type="button" class="primary" id="choiceStart" disabled>Start quiz</button>
       <button type="button" class="primary practise" hidden>Practise more</button>
+      <button type="button" class="secondary sound" id="listenStart" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Listen</button>
       <button type="button" class="secondary" id="choiceStatsBtn">Statistics and backup</button>
     </div>
     <div class="block">
@@ -329,6 +347,14 @@ h2{margin:0;font-size:28px;font-weight:700}
         <button type="button" data-new="5">5</button>
         <button type="button" data-new="10">10</button>
         <button type="button" data-new="15">15</button>
+      </div>
+    </div>
+    <!-- Only with recordings of the current profile. One choice for all profiles. -->
+    <div class="block" id="soundChoice" hidden>
+      <span class="label">Korean after each answer</span>
+      <div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <button type="button" data-sound="on">Sound on</button>
+        <button type="button" data-sound="off">Sound off</button>
       </div>
     </div>
     </div>
@@ -350,6 +376,7 @@ h2{margin:0;font-size:28px;font-weight:700}
       </div>
       <div class="pieces" id="chTray" role="group" aria-label="Tiles"></div>
       <div id="chAnswer" hidden></div>
+      <p class="note soundnote" hidden></p>
       <button type="button" class="primary" id="chCheck">Check</button>
       <button type="button" class="primary" id="choiceNext" hidden>Next</button>
     </div>
@@ -368,6 +395,35 @@ h2{margin:0;font-size:28px;font-weight:700}
         <button type="button" class="primary" id="choiceAgain">Continue</button>
         <button type="button" class="primary practise" hidden>Practise more</button>
         <button type="button" class="secondary" id="choiceBack">Back</button>
+      </div>
+    </div>
+    <!-- Listen: the question is a sound; its result is shown and not saved -->
+    <div class="panel" id="listenRun" hidden>
+      <div class="topbar">
+        <button type="button" class="iconbtn" id="listenQuit" aria-label="Quit Listen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B1F2A" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <span class="muted" style="font-size:14px;font-weight:600">Listen</span>
+        <span style="font-size:16px;font-weight:700" id="lsCount"></span>
+      </div>
+      <div class="bar"><div class="fill" id="lsBar" style="width:0"></div></div>
+      <div class="card qword"><button type="button" class="sound" id="lsPlay"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Play again</button></div>
+      <div class="opts" id="lsOpts"></div>
+      <div id="lsAnswer" hidden></div>
+      <p class="note soundnote" hidden></p>
+      <button type="button" class="primary" id="listenNext" hidden>Next</button>
+    </div>
+    <div class="panel" id="listenResult" hidden>
+      <span class="muted" style="font-size:14px;font-weight:600" id="lsMeta"></span>
+      <div class="card score">
+        <div style="display:flex;flex-direction:column;gap:4px"><b id="lsScore"></b><span class="muted" style="font-size:15px">correct</span></div>
+        <span style="font-size:32px;font-weight:700" id="lsPct"></span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <span class="label">Missed this time</span>
+        <div class="card list" id="lsMissed"></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="listenAgain">Listen again</button>
+        <button type="button" class="secondary" id="listenBack">Back</button>
       </div>
     </div>
     <!-- Statistics view, as the Test one; filled from the Quiz statistics -->
@@ -523,6 +579,15 @@ h2{margin:0;font-size:28px;font-weight:700}
       <div class="modes" id="addList"></div>
       <p class="note" id="addNote">Loading…</p>
     </div>
+    <!-- The recordings are kept on this phone only: never on GitHub, never in the backup. -->
+    <div class="block" id="recordings">
+      <span class="label">Recordings</span>
+      <p class="note" id="recCounts"></p>
+      <button type="button" class="secondary" id="recLoad">Load recordings</button>
+      <input type="file" id="recFiles" accept="audio/*,.m4a" multiple hidden>
+      <button type="button" class="secondary" id="recDelete" hidden>Delete recordings</button>
+      <p class="note" id="recMsg" role="status" style="overflow-wrap:anywhere" hidden></p>
+    </div>
   </section>
 </main>
 
@@ -624,7 +689,10 @@ h2{margin:0;font-size:28px;font-weight:700}
     if (!isObject(d) || !Array.isArray(d.profiles) || !d.profiles.length) d = { profiles: [FIRST[0]] };
     var profiles = cleanProfiles(d.profiles);
     var known = profiles.some(function (p) { return p.id === d.current; });
-    return { version: 1, current: known ? d.current : profiles[0].id, profiles: profiles };
+    var out = { version: 1, current: known ? d.current : profiles[0].id, profiles: profiles };
+    // Sound after each answer in Quiz, for all profiles. Only there once it was turned off.
+    if (d.sound === false) out.sound = false;
+    return out;
   }
   // True when it was saved.
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); return true; } catch (e) { return false; } }
@@ -715,6 +783,7 @@ h2{margin:0;font-size:28px;font-weight:700}
     $('countLine').textContent = !list ? (listErrors[store.current] ? '' : 'Loading items…') : !list.length ? 'No items yet'
       : itemsText(list.length) + ' · ' + (left ? left + ' to do today' : 'done for today');
     renderToday(list, today);
+    renderSound();
   }
   // Records one Quiz answer by the rules of the daily plan and saves at once. right is true or false.
   function answerQuiz(item, right) { window.plan.answer(data, item, right, Date.now()); save(); }
@@ -808,6 +877,134 @@ h2{margin:0;font-size:28px;font-weight:700}
     }
     return pool;
   }
+  // ---------- sound ----------
+  // The recordings, one file per item and language, are in a store of their own on this phone: name (W0001_KO) and
+  // the bytes of the file. They are played by an ordinary audio player. Web Audio went silent on the iPhone after
+  // another app was used, also when it was started again (trial of 2026-12-28).
+  var sounds = window.sounds = (function () {
+    var START = 1500, STILL = 600, SPARE = 3000; // ms to wait for the start, for the first movement, and past the end
+    var names = new Set(), blobs = Object.create(null), base = null, player = null, stale = false, turn = 0, settle = null;
+    function open() {
+      return base || (base = new Promise(function (yes, no) {
+        var r = indexedDB.open('hangul-memory-sounds', 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore('sounds'); };
+        r.onsuccess = function () { r.result.onclose = function () { base = null; }; yes(r.result); };
+        r.onerror = function () { base = null; no(r.error); };
+      }));
+    }
+    // Runs work on the store. The iPhone can close it while the app is away, so it is opened once more after a failure.
+    function use(mode, work, again) {
+      return open().then(function (db) {
+        return new Promise(function (yes, no) {
+          var t = db.transaction('sounds', mode), r = work(t.objectStore('sounds'));
+          t.oncomplete = function () { yes(r && r.result); };
+          t.onerror = t.onabort = function () { no(t.error || new Error('not saved')); };
+        });
+      }).catch(function (e) {
+        base = null;
+        if (again || e && e.name === 'QuotaExceededError') throw e;
+        return use(mode, work, true);
+      });
+    }
+    function refresh() {
+      return use('readonly', function (s) { return s.getAllKeys(); }).then(function (keys) { names = new Set(keys); }).catch(function () {});
+    }
+    function bytes(name) {
+      return blobs[name] || (blobs[name] = use('readonly', function (s) { return s.get(name); }).then(function (b) {
+        if (!b) throw new Error('not here');
+        return new Blob([b], { type: 'audio/mp4' });
+      }).catch(function (e) { delete blobs[name]; throw e; }));
+    }
+    function within(p, ms) {
+      return new Promise(function (yes, no) {
+        var t = setTimeout(function () { no(new Error('too late')); }, ms);
+        Promise.resolve(p).then(function (v) { clearTimeout(t); yes(v); }, function (e) { clearTimeout(t); no(e); });
+      });
+    }
+    // A new player: the old one can be silent after the app was left.
+    function renew() {
+      var old = player;
+      stale = false; player = null;
+      if (old) try { old.onended = old.onerror = null; old.pause(); old.removeAttribute('src'); old.load(); } catch (e) {}
+    }
+    // Plays it to its end once; fails when it does not start, stands still or does not end.
+    function once(name, mine) {
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // also heard in silent mode
+      var a = player || (player = new Audio()), link = '', timers = [];
+      return within(bytes(name), START).then(function (blob) {
+        if (mine !== turn) return;
+        link = URL.createObjectURL(blob);
+        return new Promise(function (yes, no) {
+          a.onended = yes;
+          a.onerror = no;
+          a.src = link;
+          within(a.play(), START).then(function () {
+            var from = a.currentTime;
+            timers.push(setTimeout(function () { if (!a.ended && a.currentTime <= from) no(new Error('still')); }, STILL));
+            timers.push(setTimeout(no, 1000 * (a.duration || 5) + SPARE));
+          }).catch(no);
+        });
+      }).finally(function () { timers.forEach(clearTimeout); if (link) URL.revokeObjectURL(link); });
+    }
+    // Ends what is playing. Its promise gets 'stopped'.
+    function stop() {
+      turn++;
+      if (player) try { player.pause(); } catch (e) {}
+      if (settle) settle('stopped');
+    }
+    // Plays one recording in place of the one that is playing. Never fails: the promise gets 'ended', 'stopped' or 'failed'.
+    function play(name) {
+      stop();
+      if (stale) renew();
+      var mine = turn;
+      return new Promise(function (yes) {
+        function end(how) { if (settle === end) settle = null; yes(how); }
+        settle = end;
+        once(name, mine).catch(function () {
+          if (mine !== turn) return;
+          renew();
+          return once(name, mine);
+        }).then(function () { end('ended'); }, function () { stale = true; end(mine === turn ? 'failed' : 'stopped'); });
+      });
+    }
+    function away() { stale = true; stop(); }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) away(); });
+    window.addEventListener('pagehide', away);
+    window.addEventListener('blur', function () { stale = true; }); // Control Centre, for example
+    return {
+      refresh: refresh, play: play, stop: stop,
+      has: function (item, language) { return names.has(item.id + '_' + language); },
+      count: function () { return names.size; },
+      ready: function (item) { ['KO', 'EN'].forEach(function (l) { if (names.has(item.id + '_' + l)) bytes(item.id + '_' + l).catch(function () {}); }); },
+      put: function (name, b) { return use('readwrite', function (s) { return s.put(b, name); }).then(function () { names.add(name); delete blobs[name]; }); },
+      clear: function () { return use('readwrite', function (s) { return s.clear(); }).then(function () { names = new Set(); blobs = Object.create(null); }); }
+    };
+  })();
+  function say(item, language) { return sounds.play(item.id + '_' + language); }
+  // Shows in this view that a word did not play, or takes the line away.
+  function soundNote(view, how) {
+    var note = $(view).querySelector('.soundnote');
+    note.textContent = how === 'failed' ? 'The sound did not play. The app goes on without it.' : '';
+    note.hidden = how !== 'failed';
+  }
+  function soundItems() { return items.filter(function (i) { return sounds.has(i, 'KO'); }); }
+  // What depends on the recordings of the current profile: the button Listen, the switch and the counts. Without
+  // recordings the app is as it was before there was sound.
+  function renderSound() {
+    $('listenStart').hidden = items.length < 4 || !listenItems().length;
+    $('soundChoice').hidden = !soundItems().length;
+    all('[data-sound]').forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.sound === 'off') === (store.sound === false))); });
+    $('recCounts').innerHTML = !sounds.count() ? 'No recordings on this phone yet.' : store.profiles.map(function (p) {
+      var list = lists[p.id] || [], here = list.reduce(function (n, i) { return n + sounds.has(i, 'KO') + sounds.has(i, 'EN'); }, 0);
+      return markKorean(p.name) + ': ' + here + ' of ' + 2 * list.length;
+    }).join('<br>');
+    $('recDelete').hidden = !sounds.count();
+  }
+  $('soundChoice').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.sound === 'off') store.sound = false; else delete store.sound;
+    save(); renderSound();
+  });
   // For the tests.
   window.currentItems = function () { return items; };
   window.orderItems = orderItems;
@@ -835,14 +1032,31 @@ h2{margin:0;font-size:28px;font-weight:700}
     $('learnFront').hidden = false;
     $('learnBack').hidden = true;
     $('learnPrev').disabled = pos === 0;
+    sounds.stop();
+    sounds.ready(item);
+    learnSound();
     $('learnNext').textContent = pos === deck.length - 1 ? 'Done' : 'Next';
   }
+  // The buttons of the card's recordings, only on its back.
+  function learnSound() {
+    ['KO', 'EN'].forEach(function (l) {
+      $('learnSay' + l).classList.toggle('off', $('learnBack').hidden || !sounds.has(deck[pos], l));
+    });
+    soundNote('learnDeck');
+  }
+  ['KO', 'EN'].forEach(function (l) {
+    $('learnSay' + l).addEventListener('click', function () {
+      soundNote('learnDeck');
+      say(deck[pos], l).then(function (how) { soundNote('learnDeck', how); });
+    });
+  });
   // A picture that is not on the phone and cannot be loaded leaves no empty place.
   PICS.forEach(function (id) { $(id).addEventListener('error', function () { $(id).hidden = true; }); });
   $('learnPrev').addEventListener('click', function () {
     if (pos > 0) { pos--; showCard(); }
   });
   function endDeck() {
+    sounds.stop();
     $('learnDeck').hidden = true;
     $('learnSetup').hidden = false;
     window.scrollTo(0, 0);
@@ -860,12 +1074,15 @@ h2{margin:0;font-size:28px;font-weight:700}
     var back = $('learnFront').hidden;
     $('learnFront').hidden = !back;
     $('learnBack').hidden = back;
+    sounds.stop();
+    learnSound();
   });
   $('learnStart').addEventListener('click', function () {
     deck = orderItems(items, data.settings, data.stats);
     if (!deck.length) return;
     pos = 0;
     $('learnCard').classList.toggle('pics', deck.some(function (i) { return i.picture; }));
+    $('learnSound').hidden = !deck.some(function (i) { return sounds.has(i, 'KO') || sounds.has(i, 'EN'); });
     $('learnSetup').hidden = true;
     $('learnDeck').hidden = false;
     showCard();
@@ -1223,7 +1440,7 @@ h2{margin:0;font-size:28px;font-weight:700}
   // answer line, by their place in chTiles, because two can have the same text.
   // chBusy: the question is answered. chPending: the timer that moves on after a right answer; an answer with a
   // picture stays longer, so that there is time to look at it.
-  var MOST_QUESTIONS = 10, CHOICE_PAUSE = 700, PICTURE_PAUSE = 2000;
+  var MOST_QUESTIONS = 10, CHOICE_PAUSE = 700, PICTURE_PAUSE = 2000, WORD_PAUSE = 400;
   var chSession = null, chTiles = [], chBuilt = [], chBusy = false, chPending = null;
 
   // For 350 ms after the view in Quiz changed, no tap on it counts: it was meant for what was there before.
@@ -1280,6 +1497,9 @@ h2{margin:0;font-size:28px;font-weight:700}
     var q = chSession.qs[chSession.i], step = window.plan.stepOf(data, q), korean = step === 1;
     chBusy = false;
     if (q.picture) new Image().src = q.picture; // so that it is there with the answer
+    sounds.stop();
+    sounds.ready(q);
+    soundNote('choiceRun');
     chBuilt = [];
     chTiles = step === 3 ? window.plan.tiles(items, q, Math.random) : [];
     $('chCount').textContent = (chSession.i + 1) + ' / ' + chSession.qs.length;
@@ -1355,6 +1575,15 @@ h2{margin:0;font-size:28px;font-weight:700}
     if (!right) b.classList.add('bad');
     choiceAnswered(q, right, 'you picked ' + (b.firstElementChild.lang ? koText(b.textContent) : esc(b.textContent)));
   });
+  // Correct or Wrong with the Korean, its romanisation and its picture, in the box with this id.
+  function showAnswer(box, q, right) {
+    var texts = '<span class="result">' + LABELS[right ? 'correct' : 'wrong'] + '</span>' + koWithRom(q);
+    $(box).classList.toggle('pics', !!q.picture);
+    $(box).innerHTML = !q.picture ? texts : '<img class="pic" alt="" src="' + esc(q.picture) + '"><span class="texts">' + texts + '</span>';
+    if (q.picture) $(box).firstElementChild.onerror = function () { this.remove(); $(box).classList.remove('pics'); };
+    $(box).setAttribute('data-result', right ? 'correct' : 'wrong');
+    $(box).hidden = false;
+  }
   // One answer: saved at once, then Correct or Wrong with the Korean and its romanisation. After a right
   // answer the app moves on by itself, after a mistake Next does. given: what was picked or built, as page code, for
   // the list of mistakes.
@@ -1362,18 +1591,26 @@ h2{margin:0;font-size:28px;font-weight:700}
     chBusy = true;
     answerQuiz(q, right);
     if (right) chSession.correct++; else chSession.missed.push({ item: q, given: given });
-    var texts = '<span class="result">' + LABELS[right ? 'correct' : 'wrong'] + '</span>' + koWithRom(q);
-    $('chAnswer').classList.toggle('pics', !!q.picture);
-    $('chAnswer').innerHTML = !q.picture ? texts : '<img class="pic" alt="" src="' + esc(q.picture) + '"><span class="texts">' + texts + '</span>';
-    if (q.picture) $('chAnswer').firstElementChild.onerror = function () { this.remove(); $('chAnswer').classList.remove('pics'); };
-    $('chAnswer').setAttribute('data-result', right ? 'correct' : 'wrong');
-    $('chAnswer').hidden = false;
+    showAnswer('chAnswer', q, right);
     chSay((right ? 'Correct. ' : 'Wrong. ') + koText(q.korean));
-    if (right) chPending = setTimeout(choiceMove, q.picture ? PICTURE_PAUSE : CHOICE_PAUSE);
+    var spoken = store.sound !== false && sounds.has(q, 'KO') && $('choiceRun').offsetParent ? say(q, 'KO') : null;
+    if (spoken) spoken.then(function (how) { if (chBusy && chSession && chSession.qs[chSession.i] === q) soundNote('choiceRun', how); });
+    if (right) afterWord(spoken, q.picture ? PICTURE_PAUSE : CHOICE_PAUSE, function (timer) { chPending = timer; }, choiceMove,
+      function () { return chBusy && chSession && chSession.qs[chSession.i] === q; });
     else { $('choiceNext').hidden = false; choiceChanged(); }
     // With long texts on a small screen the answer or Next can lie behind the tab bar.
-    var below = $(right ? 'chAnswer' : 'choiceNext').getBoundingClientRect().bottom + 10 - document.querySelector('.tabbar').getBoundingClientRect().top;
+    intoView($(right ? 'chAnswer' : 'choiceNext'));
+  }
+  function intoView(el) {
+    var below = el.getBoundingClientRect().bottom + 10 - document.querySelector('.tabbar').getBoundingClientRect().top;
     if (below > 0) window.scrollBy(0, below);
+  }
+  // Moves on after the pause, and not before the word was heard to its end. spoken: the promise of say, or null.
+  // keep gets the timer, so that Quit can cancel it; still says whether the question is still the one on the screen.
+  function afterWord(spoken, pause, keep, move, still) {
+    if (!spoken) { keep(setTimeout(move, pause)); return; }
+    var from = performance.now();
+    spoken.then(function () { if (still()) keep(setTimeout(move, Math.max(WORD_PAUSE, pause - (performance.now() - from)))); });
   }
   $('choiceNext').addEventListener('click', choiceMove);
   function choiceMove() {
@@ -1381,6 +1618,13 @@ h2{margin:0;font-size:28px;font-weight:700}
     if (!chSession) return;
     chSession.i++;
     if (chSession.i < chSession.qs.length) renderChoiceQ(); else choiceFinish();
+  }
+
+  // The list of mistakes, each {item, given}, as page code.
+  function missedRows(missed) {
+    return missed.map(function (m) {
+      return '<div class="row">' + koWithRom(m.item) + '<span class="note">' + esc(m.item.english) + '</span><span class="p">' + m.given + '</span></div>';
+    }).join('') || '<div class="empty">Nothing missed.</div>';
   }
 
   // ---------- end and Quit ----------
@@ -1392,9 +1636,7 @@ h2{margin:0;font-size:28px;font-weight:700}
     $('chMeta').textContent = 'Quiz saved · ' + questionsText(total);
     $('chScore').textContent = correct + ' / ' + total;
     $('chPct').textContent = Math.round(100 * correct / total) + '%';
-    $('chMissed').innerHTML = chSession.missed.map(function (m) {
-      return '<div class="row">' + koWithRom(m.item) + '<span class="note">' + esc(m.item.english) + '</span><span class="p">' + m.given + '</span></div>';
-    }).join('') || '<div class="empty">Nothing missed.</div>';
+    $('chMissed').innerHTML = missedRows(chSession.missed);
     chSession = null;
     $('choiceRun').hidden = true;
     $('choiceResult').hidden = false;
@@ -1408,10 +1650,12 @@ h2{margin:0;font-size:28px;font-weight:700}
   // is saved afterwards. The answers given stay in data.choiceStats.
   function endChoice() {
     if (chPending !== null) { clearTimeout(chPending); chPending = null; }
+    sounds.stop();
     chSession = null;
     chSay('');
     $('choiceRun').hidden = true;
     $('choiceResult').hidden = true;
+    $('listenRun').hidden = $('listenResult').hidden = true;
     $('choiceSetup').hidden = false;
     renderChoiceTiles();
     renderCountLine();
@@ -1422,6 +1666,94 @@ h2{margin:0;font-size:28px;font-weight:700}
     endChoice();
     choiceChanged();
   });
+
+  // ---------- Listen ----------
+  // Extra practice next to Quiz: the Korean is heard, the English picked. Nothing is saved, neither in the statistics
+  // nor in the daily plan. ls: {qs, i, correct, missed, busy, timer}; null when it is not running.
+  var ls = null;
+  // The items that were started in Quiz and have a Korean recording.
+  function listenItems() { return soundItems().filter(function (i) { return !window.plan.isNew(data, i); }); }
+  function listenStart() {
+    var qs = shuffle(listenItems()).slice(0, MOST_QUESTIONS);
+    choiceChanged();
+    if (!qs.length) return;
+    ls = { qs: qs, i: 0, correct: 0, missed: [], busy: false, timer: null };
+    ['choiceSetup', 'listenResult'].forEach(function (id) { $(id).hidden = true; });
+    $('listenRun').hidden = false;
+    renderListen();
+  }
+  $('listenStart').addEventListener('click', listenStart);
+  $('listenAgain').addEventListener('click', listenStart);
+  function listenPlay() {
+    if (!ls) return;
+    var q = ls.qs[ls.i];
+    soundNote('listenRun');
+    return say(q, 'KO').then(function (how) {
+      if (!ls || ls.qs[ls.i] !== q || how !== 'failed') return;
+      soundNote('listenRun', how);
+      $('listenRun').querySelector('.soundnote').textContent = 'The sound did not play. Tap Play again.';
+    });
+  }
+  $('lsPlay').addEventListener('click', listenPlay);
+  function renderListen() {
+    var q = ls.qs[ls.i];
+    ls.busy = false;
+    if (q.picture) new Image().src = q.picture;
+    $('lsCount').textContent = (ls.i + 1) + ' / ' + ls.qs.length;
+    $('lsBar').style.width = (100 * ls.i / ls.qs.length) + '%';
+    $('lsOpts').innerHTML = window.plan.options(items, q, Math.random).map(function (o) {
+      return '<button type="button" class="opt" data-id="' + esc(o.id) + '"><b>' + esc(o.english) + '</b></button>';
+    }).join('');
+    $('lsAnswer').hidden = $('listenNext').hidden = true;
+    soundNote('listenRun');
+    chSay('');
+    choiceChanged();
+    choiceTop();
+    // Behind another tab it stays silent; Play again is there on the way back.
+    if ($('listenRun').offsetParent && !document.hidden) listenPlay(); else sounds.stop();
+    if (ls.i + 1 < ls.qs.length) sounds.ready(ls.qs[ls.i + 1]);
+  }
+  $('lsOpts').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || !ls || ls.busy) return;
+    var q = ls.qs[ls.i], right = b.dataset.id === q.id;
+    ls.busy = true;
+    sounds.stop();
+    soundNote('listenRun');
+    Array.prototype.forEach.call($('lsOpts').children, function (o) { if (o.dataset.id === q.id) o.classList.add('ok'); });
+    if (right) ls.correct++; else { b.classList.add('bad'); ls.missed.push({ item: q, given: 'you picked ' + esc(b.textContent) }); }
+    showAnswer('lsAnswer', q, right);
+    chSay((right ? 'Correct. ' : 'Wrong. ') + koText(q.korean));
+    if (right) ls.timer = setTimeout(listenMove, q.picture ? PICTURE_PAUSE : CHOICE_PAUSE);
+    else { $('listenNext').hidden = false; choiceChanged(); }
+    intoView($(right ? 'lsAnswer' : 'listenNext'));
+  });
+  $('listenNext').addEventListener('click', listenMove);
+  function listenMove() {
+    if (!ls) return;
+    ls.i++;
+    if (ls.i < ls.qs.length) { renderListen(); return; }
+    var total = ls.qs.length, correct = ls.correct;
+    $('lsMeta').textContent = 'Listen, not saved · ' + questionsText(total);
+    $('lsScore').textContent = correct + ' / ' + total;
+    $('lsPct').textContent = Math.round(100 * correct / total) + '%';
+    $('lsMissed').innerHTML = missedRows(ls.missed);
+    sounds.stop();
+    ls = null;
+    $('listenRun').hidden = true;
+    $('listenResult').hidden = false;
+    chSay(correct + ' / ' + total + ' correct');
+    choiceChanged();
+    choiceTop();
+  }
+  // Ends Listen, if it is open, and shows the start page. Nothing is lost, so Quit does not ask.
+  function endListen() {
+    if ($('listenRun').hidden && $('listenResult').hidden) return;
+    if (ls) clearTimeout(ls.timer);
+    ls = null;
+    endChoice();
+  }
+  $('listenQuit').addEventListener('click', function () { endListen(); choiceChanged(); });
+  $('listenBack').addEventListener('click', function () { endListen(); choiceChanged(); });
 
   // ========== used by Quiz and Test: tiles, statistics, backup ==========
   // Tiles on the Quiz start view, as in Hangul Quiz: counted over the current profile's items only,
@@ -1753,6 +2085,7 @@ h2{margin:0;font-size:28px;font-weight:700}
   // ---------- tabs ----------
   var currentTab = 'rules';
   function showTab(name) {
+    sounds.stop();
     currentTab = name;
     SCREENS.forEach(function (s) { $(s).hidden = true; });
     TABS.forEach(function (t) {
@@ -1777,6 +2110,7 @@ h2{margin:0;font-size:28px;font-weight:700}
   var SCREENS = ['dataset', 'profiles'];
   var tabScroll = 0;
   function openScreen(name) {
+    sounds.stop();
     if (!$(currentTab).hidden) tabScroll = window.scrollY;
     $(currentTab).hidden = true;
     SCREENS.forEach(function (s) { $(s).hidden = s !== name; });
@@ -1901,6 +2235,7 @@ h2{margin:0;font-size:28px;font-weight:700}
   // Updates only the text under each name when a list has loaded, so a tap on a row at that moment
   // still counts and a name being typed stays.
   function renderCounts() {
+    renderSound();
     all('#profileList .mode').forEach(function (b) { b.lastElementChild.textContent = countText(b.parentNode.dataset.id); });
   }
   // The text box in place of a row. Nothing is saved before Save or Enter; every other way out draws the
@@ -1947,6 +2282,7 @@ h2{margin:0;font-size:28px;font-weight:700}
   // session is saved.
   function switchProfile(p) {
     endDeck();
+    endListen();
     endChoice();
     endQuiz();
     ['choiceStats', 'quizStats', 'chBackupMsg', 'backupMsg'].forEach(function (id) { $(id).hidden = true; });
@@ -1962,6 +2298,7 @@ h2{margin:0;font-size:28px;font-weight:700}
   // Ends a running quiz and a running test without a session. Only what runs is ended, because this opens
   // the start view, and the other tab may show Statistics.
   function endRuns() {
+    endListen();
     if (!$('choiceRun').hidden) endChoice();
     if (!$('quizRun').hidden) endQuiz();
   }
@@ -2099,9 +2436,59 @@ h2{margin:0;font-size:28px;font-weight:700}
   $('profileBtn').addEventListener('click', function () {
     if (!$('profiles').hidden) return;
     renderProfiles();
+    recSay('');
+    renderSound();
     openScreen('profiles');
   });
   $('profilesBack').addEventListener('click', closeScreen);
+
+  // ---------- recordings ----------
+  // Loads the chosen files one after the other. A name ends in the item's ID and the language: P01_K0001_KO.m4a. A file
+  // that is already here is replaced. The commuting files have the same names but hold both languages; they carry a
+  // cover picture, which these never do.
+  function recSay(text) { $('recMsg').textContent = text; $('recMsg').hidden = !text; }
+  function some(list) { return list.slice(0, 5).join(', ') + (list.length > 5 ? ' and ' + (list.length - 5) + ' more' : ''); }
+  function hasCover(b) {
+    var u = new Uint8Array(b);
+    for (var k = 0; k + 3 < u.length; k++) if (u[k] === 99 && u[k + 1] === 111 && u[k + 2] === 118 && u[k + 3] === 114) return true;
+    return false;
+  }
+  $('recLoad').addEventListener('click', function () { $('recFiles').click(); });
+  $('recFiles').addEventListener('change', function () {
+    var files = Array.from(this.files), saved = 0, unknown = [], commuting = [], failed = [], full = false;
+    this.value = '';
+    if (!files.length) return;
+    $('recLoad').disabled = $('recDelete').disabled = true;
+    files.reduce(function (before, f, k) {
+      return before.then(function () {
+        var m = /(?:^|_)([A-Z]\d{4})_(KO|EN)\.m4a$/i.exec(f.name);
+        if (!m) { unknown.push(f.name); return; }
+        if (full) { failed.push(f.name); return; }
+        recSay('Loading ' + (k + 1) + ' of ' + files.length + '…');
+        return f.arrayBuffer().then(function (b) {
+          if (!b.byteLength) throw new Error('empty');
+          if (hasCover(b)) { commuting.push(f.name); return; }
+          return sounds.put(m[1].toUpperCase() + '_' + m[2].toUpperCase(), b).then(function () { saved++; });
+        }).catch(function (e) { if (e && e.name === 'QuotaExceededError') full = true; failed.push(f.name); });
+      });
+    }, Promise.resolve()).then(function () {
+      $('recLoad').disabled = $('recDelete').disabled = false;
+      renderSound();
+      recSay([saved + (saved === 1 ? ' recording' : ' recordings') + ' loaded.',
+        commuting.length ? 'Not loaded, these are the commuting files with both languages: ' + some(commuting) + '.' : '',
+        unknown.length ? 'Not loaded, the name has no item and language: ' + some(unknown) + '.' : '',
+        failed.length ? (full ? 'No more room on this phone' : 'Could not be loaded') + ': ' + some(failed) + '.' : ''].filter(Boolean).join(' '));
+      // Asks the phone not to clear them by itself.
+      if (saved && navigator.storage && navigator.storage.persist) return navigator.storage.persist();
+    }).catch(function () {});
+  });
+  $('recDelete').addEventListener('click', function () {
+    if (!window.confirm('Delete all recordings from this phone? Your files in iCloud Drive and your statistics stay.')) return;
+    sounds.stop();
+    endDeck();
+    endListen();
+    sounds.clear().then(function () { recSay('Recordings deleted.'); }, function () { recSay('The recordings could not be deleted.'); }).then(renderSound);
+  });
 
   // ---------- boot ----------
   store = load();
@@ -2245,6 +2632,7 @@ h2{margin:0;font-size:28px;font-weight:700}
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
   restoreFiles();
+  sounds.refresh().then(renderSound);
 })();
 </script>
 </body>
