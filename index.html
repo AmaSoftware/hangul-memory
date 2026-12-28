@@ -136,12 +136,10 @@ h2{margin:0;font-size:28px;font-weight:700}
 /* ========== Rules and Learn ========== */
 .rules{display:flex;flex-direction:column;gap:14px}
 /* Lines break only between words, as in Korean writing with spaces, and where the Excel has a line break. */
-.rule{padding:18px;display:flex;flex-direction:column;gap:6px;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+.rule{padding:18px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere;font-size:16px;line-height:1.5}
 .rule>*{margin:0}
-.rule-pack{font-size:15px;font-weight:700;color:var(--accent)}
-.rule-pattern{font-size:19px;font-weight:700;line-height:1.35}
-.rule-meaning{font-size:16px;color:var(--muted);line-height:1.4}
-.rule-text{margin-top:6px;font-size:16px;line-height:1.6}
+.rule h2{font-size:18px;font-weight:700;line-height:1.35;color:var(--accent)}
+.rule ul,.rule ol{padding-left:22px;display:flex;flex-direction:column;gap:6px}
 /* The text sizes and min-height fit the longest back (K0189: 17 syllables, 59 characters of romanisation), so the
    card keeps one height on both sides and from card to card, and the buttons below never move. */
 .big{width:100%;border:0;color:var(--ink);min-height:384px;background:var(--card);border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px}
@@ -253,9 +251,15 @@ h2{margin:0;font-size:28px;font-weight:700}
   <!-- ========== Rules ========== -->
   <section class="panel" id="rules" role="tabpanel" aria-labelledby="tabRules">
     <h1>Rules</h1>
-    <div class="card empty" id="rulesInfo">Loading rules…</div>
-    <div class="rules" id="rulesList"></div>
-    <div id="rulesError" class="error" role="alert" hidden></div>
+    <!-- How the app works, the same in every profile. The numbers are those in the plan below. -->
+    <div class="rules" id="rulesList">
+      <article class="card rule"><h2>Profiles</h2><p>Each profile has its own words, statistics and daily plan. Nothing you do in one changes another. Tap the profile name at the top to switch.</p></article>
+      <article class="card rule"><h2>Exercises</h2><ul><li><b>Learn:</b> flip cards, English on the front and Korean on the back. No score.</li><li><b>Quiz:</b> the app chooses the words and brings them back at the right time.</li><li><b>Test:</b> you choose 10, 20 or 50 questions and type the Korean in Hangul. It has its own statistics and does not change the Quiz plan.</li></ul></article>
+      <article class="card rule"><h2>The three steps in Quiz</h2><ol><li>See the Korean, pick the English.</li><li>See the English, pick the Korean.</li><li>See the English, build the Korean from tiles.</li></ol><p>A right answer moves a word up a step and a mistake moves it back one. Words of one syllable stop at step 2.</p></article>
+      <article class="card rule"><h2>How the app chooses today’s words</h2><p>Words due to come back are first, then new ones: up to 5, 10 or 15 a day. You choose the number in Quiz, for each profile. One round has up to 10 questions.</p></article>
+      <article class="card rule"><h2>When a word comes back</h2><p>After right answers: 1 day, 3 days, 1 week, 2 weeks, then every 30 days.</p><p>After a mistake: the next day, and the waiting times start again.</p></article>
+      <article class="card rule"><h2>Practise more</h2><p>Appears when today’s words are done. It gives up to 10 words you have already started: up to 5 with the most mistakes, then those you have practised least.</p><p>A right answer here does not change when a word comes back. A mistake brings it back the next day.</p></article>
+    </div>
   </section>
 
   <!-- ========== Learn ========== -->
@@ -302,7 +306,7 @@ h2{margin:0;font-size:28px;font-weight:700}
   <section class="panel" id="choice" role="tabpanel" aria-labelledby="tabChoice" hidden>
     <h1>Quiz</h1>
     <p id="chSay" role="status"></p>
-    <!-- Start view: the app chooses the items, so there is nothing to set. The number tiles count the Quiz statistics. -->
+    <!-- Start view: the app chooses the items; only the number of new words a day can be set. The number tiles count the Quiz statistics. -->
     <div class="panel" id="choiceSetup">
     <div class="tiles">
       <div class="tile"><b id="chSessions">0</b><span>Sessions</span></div>
@@ -318,6 +322,14 @@ h2{margin:0;font-size:28px;font-weight:700}
       <button type="button" class="primary" id="choiceStart" disabled>Start quiz</button>
       <button type="button" class="primary practise" hidden>Practise more</button>
       <button type="button" class="secondary" id="choiceStatsBtn">Statistics and backup</button>
+    </div>
+    <div class="block">
+      <span class="label">New words a day</span>
+      <div class="seg" data-setting="newADay">
+        <button type="button" data-new="5">5</button>
+        <button type="button" data-new="10">10</button>
+        <button type="button" data-new="15">15</button>
+      </div>
     </div>
     </div>
     <!-- Question view: options at steps 1 and 2, the answer line and the tiles at step 3 -->
@@ -542,7 +554,6 @@ h2{margin:0;font-size:28px;font-weight:700}
   // the current profile's list, empty until it has loaded.
   var lists = Object.create(null), listErrors = Object.create(null);
   var items = [];
-  var rules = [];
 
   // ---------- storage ----------
   // newDay: the day on which new items were last given in Quiz, and how many; no date before the first.
@@ -587,6 +598,9 @@ h2{margin:0;font-size:28px;font-weight:700}
     d.settings = { length: LENGTHS.indexOf(set.length) === -1 ? fallback.length : set.length,
       mode: MODES.indexOf(set.mode) === -1 ? fallback.mode : set.mode,
       packs: Array.isArray(set.packs) ? set.packs.filter(isNumber) : [] };
+    // New words a day is only there once it was chosen; until then the plan has a number for the profile.
+    var chosen = [set.newADay, fallback.newADay].filter(function (n) { return window.plan.NEW_CHOICES.indexOf(n) !== -1; })[0];
+    if (chosen) d.settings.newADay = chosen;
     return d;
   }
   // Repairs each stored profile on its own: one that is not an object starts empty. A profile
@@ -732,7 +746,8 @@ h2{margin:0;font-size:28px;font-weight:700}
       packs().map(function (n) {
         return '<button type="button" class="chip" data-pack="' + n + '" aria-pressed="' + (ticked.indexOf(n) !== -1) + '">' + TICK + 'Pack ' + n + '</button>';
       }).join('');
-    all('[data-setting="packs"]').forEach(function (el) { el.innerHTML = html; });
+    // A dataset without pack numbers has nothing to choose from: the chooser and its label are hidden.
+    all('[data-setting="packs"]').forEach(function (el) { el.innerHTML = html; el.parentNode.hidden = !!items.length && !packs().length; });
   }
   all('[data-setting="packs"]').forEach(function (el) {
     el.addEventListener('click', function (e) {
@@ -751,11 +766,20 @@ h2{margin:0;font-size:28px;font-weight:700}
     all('[data-setting="length"] button').forEach(function (b) {
       b.setAttribute('aria-pressed', String(+b.dataset.len === data.settings.length));
     });
+    all('[data-setting="newADay"] button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(+b.dataset.new === window.plan.newADay(data)));
+    });
   }
   all('[data-setting="length"]').forEach(function (el) {
     el.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       data.settings.length = +b.dataset.len; save(); renderSettings();
+    });
+  });
+  all('[data-setting="newADay"]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      data.settings.newADay = +b.dataset.new; save(); renderSettings(); renderCountLine();
     });
   });
   all('[data-setting="mode"]').forEach(function (el) {
@@ -790,21 +814,6 @@ h2{margin:0;font-size:28px;font-weight:700}
   // ========== end of shared by all tabs ==========
 
   // ========== Rules and Learn ==========
-  // One card for each explanation in rules.json, newest pack first: the pack, its pattern, what it means and the
-  // explanation. An entry without a pack number or an explanation, for example one of an old file, has no card.
-  function renderRules() {
-    var known = rules.filter(function (r) { return r && r.pack > 0 && r.explanation; });
-    known.sort(function (a, b) { return b.pack - a.pack; });
-    $('rulesList').innerHTML = known.map(function (r) {
-      return '<article class="card rule"><h2 class="rule-pack">Pack ' + esc(r.pack) + '</h2>' +
-        (r.pattern ? '<p class="rule-pattern">' + markKorean(r.pattern) + '</p>' : '') +
-        (r.meaning ? '<p class="rule-meaning">' + markKorean(r.meaning) + '</p>' : '') +
-        '<p class="rule-text">' + markKorean(r.explanation) + '</p></article>';
-    }).join('');
-    $('rulesInfo').textContent = 'No packs yet.';
-    $('rulesInfo').hidden = known.length > 0;
-  }
-
   // ---------- learn ----------
   // The deck is every item of the chosen packs, in the chosen order (no count limit).
   var deck = [], pos = 0;
@@ -1040,7 +1049,8 @@ h2{margin:0;font-size:28px;font-weight:700}
   // its "Not tiles" as a list of texts.
   window.plan = (function () {
     var WAIT = [1, 3, 7, 14, 30]; // days until an item comes back, for stage 1 to 5
-    var NEW_A_DAY = 5, FAR = 31, HIGHEST = 3, QUESTION = 4, WRONG_TILES = 2, ROUND = 10, ROUND_MISTAKES = 5;
+    var NEW_CHOICES = [5, 10, 15], NEW_A_DAY = 5, NEW_IN = { mywords: 10 }; // new items a day; NEW_IN: profiles that start with another number
+    var FAR = 31, HIGHEST = 3, QUESTION = 4, WRONG_TILES = 2, ROUND = 10, ROUND_MISTAKES = 5;
     var NEVER_WRONG_TILES = ['저는', '이거']; // they can often be added to a right sentence
     var PARTICLES = ['은', '는', '이', '가', '을', '를', '에', '에서', '로', '으로', '도', '만'];
     var NOT_LETTERS = /[\s\p{Z}\p{P}\p{S}\p{C}\p{Default_Ignorable_Code_Point}]/gu;
@@ -1093,6 +1103,12 @@ h2{margin:0;font-size:28px;font-weight:700}
       return n && n.date === day && typeof n.count === 'number' && n.count > 0 ? n.count : 0;
     }
 
+    // How many new items the profile gets a day: the chosen number, or the one it starts with.
+    function newADay(profile) {
+      var n = profile.settings && profile.settings.newADay;
+      return NEW_CHOICES.indexOf(n) !== -1 ? n : Object.prototype.hasOwnProperty.call(NEW_IN, profile.id) ? NEW_IN[profile.id] : NEW_A_DAY;
+    }
+
     // Writes one Quiz answer into the profile. The caller saves.
     function answer(profile, item, right, now) {
       var day = today(now), entry = entryOf(profile, item), step = stepOf(profile, item);
@@ -1123,7 +1139,7 @@ h2{margin:0;font-size:28px;font-weight:700}
       var due = mix(items.filter(function (i) { return !isNew(profile, i) && isDue(entryOf(profile, i), day); }), random);
       due.sort(function (a, b) { return date(a) < date(b) ? -1 : date(a) > date(b) ? 1 : 0; });
       var fresh = items.filter(function (i) { return isNew(profile, i); });
-      return due.concat(fresh.slice(0, Math.max(0, NEW_A_DAY - newCount(profile, day))));
+      return due.concat(fresh.slice(0, Math.max(0, newADay(profile) - newCount(profile, day))));
     }
 
     // True when one of the two items names the other in its "Not with".
@@ -1196,7 +1212,7 @@ h2{margin:0;font-size:28px;font-weight:700}
       return mix(round.slice(0, ROUND), random);
     }
 
-    return { today: today, addDays: addDays, isNew: isNew, stepOf: stepOf, answer: answer, todayList: todayList,
+    return { today: today, addDays: addDays, isNew: isNew, stepOf: stepOf, answer: answer, todayList: todayList, NEW_CHOICES: NEW_CHOICES, newADay: newADay,
              options: options, tiles: tiles, practiceRound: practiceRound, sameKorean: sameKorean };
   })();
   // ---------- end of plan ----------
@@ -1803,9 +1819,12 @@ h2{margin:0;font-size:28px;font-weight:700}
     }
     addRow(' thead', [cellEl('columnheader', 'Korean'), cellEl('columnheader', 'English')]);
     Array.from(new Set(items.map(function (i) { return i.pack; }))).forEach(function (pack) {
-      var title = cellEl('cell', '');
-      title.innerHTML = '<h3>' + (pack ? 'Pack ' + pack : 'No pack') + '</h3>';
-      addRow(' pack', [title]);
+      // A dataset without pack numbers has no headings.
+      if (packs().length) {
+        var title = cellEl('cell', '');
+        title.innerHTML = '<h3>' + (pack ? 'Pack ' + pack : 'No pack') + '</h3>';
+        addRow(' pack', [title]);
+      }
       items.forEach(function (i) {
         if (i.pack !== pack) return;
         // The cell as in the Statistics table: Korean, then the romanisation by syllables.
@@ -2119,7 +2138,7 @@ h2{margin:0;font-size:28px;font-weight:700}
     }).catch(function () {});
   }
   // The files that sw.js saves itself; the same list there.
-  var FILES = ['./', 'index.html', 'datasets.json', 'rules.json', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+  var FILES = ['./', 'index.html', 'datasets.json', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
   // Puts back the copies of FILES that are gone: an update of Hangul Quiz removes the caches of the other apps.
   // Waits for sw.js, which saves them all at the first start. A file that cannot be fetched now is tried again at
   // the next start. As in saveCopy, a copy that is there stays. The datasets are put back by saveCopy.
@@ -2222,19 +2241,6 @@ h2{margin:0;font-size:28px;font-weight:700}
     showItems();
     renderCounts();
   });
-  fetch('rules.json').then(function (r) {
-    if (!r.ok) throw new Error('Could not load rules.json (' + r.status + ').');
-    return r.json();
-  }).then(function (j) {
-    if (!Array.isArray(j)) throw new Error('rules.json is not a list of rules.');
-    rules = j;
-    renderRules();
-  }).catch(function (e) {
-    $('rulesInfo').hidden = true;
-    $('rulesError').textContent = e.message || 'Could not load rules.json.';
-    $('rulesError').hidden = false;
-  });
-
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }

@@ -1,0 +1,55 @@
+ID,Type,Korean,Romanisation,Romanisation (syllables),Pronunciation (Polish),English,Not tiles,Picture
+W0001,word,한국,hanguk,han-guk,han-guk,Korea,,W0001.jpg
+W0002,sentence,사랑해요.,saranghaeyo,sa-rang-hae-yo,sa-rang-he-jo,I love it,,W0002.jpg
+W0003,sentence,한국을 사랑해요.,hangugeul saranghaeyo,han-gu-geul sa-rang-hae-yo,han-gu-gyl sa-rang-he-jo,I love Korea,,W0003.jpg
+W0004,word,사과,sagwa,sa-gwa,sa-gła,Apple,,W0004.jpg
+W0005,sentence,사과 먹어요.,sagwa meogeoyo,sa-gwa meo-geo-yo,sa-gła mo-go-jo,I eat an apple,을 를,W0005.jpg
+W0006,sentence,이거 사과예요.,igeo sagwayeyo,i-geo sa-gwa-ye-yo,i-go sa-gła-je-jo,This is an apple,,W0006.jpg
+W0007,word,바나나,banana,ba-na-na,pa-na-na,Banana,,W0007.jpg
+W0008,sentence,바나나 먹어요.,banana meogeoyo,ba-na-na meo-geo-yo,pa-na-na mo-go-jo,I eat a banana,을 를,W0008.jpg
+W0009,sentence,이거 바나나예요.,igeo bananayeyo,i-geo ba-na-na-ye-yo,i-go ba-na-na-je-jo,This is a banana,,W0009.jpg
+W0010,word,딸기,ttalgi,ttal-gi,ttal-gi,Strawberry,,W0010.jpg
+W0011,sentence,딸기 먹어요.,ttalgi meogeoyo,ttal-gi meo-geo-yo,ttal-gi mo-go-jo,I eat a strawberry,을 를,W0011.jpg
+W0012,sentence,이거 딸기예요.,igeo ttalgiyeyo,i-geo ttal-gi-ye-yo,i-go ttal-gi-je-jo,This is a strawberry,,W0012.jpg
+W0013,word,키위,kiwi,ki-wi,khi-łi,Kiwi,,W0013.jpg
+W0014,sentence,키위 먹어요.,kiwi meogeoyo,ki-wi meo-geo-yo,khi-łi mo-go-jo,I eat a kiwi,을 를,W0014.jpg
+W0015,sentence,이거 키위예요.,igeo kiwiyeyo,i-geo ki-wi-ye-yo,i-go khi-łi-je-jo,This is a kiwi,,W0015.jpg
+W0016,word,물,mul,mul,mul,Water,,W0016.jpg
+W0017,sentence,물 마셔요.,mul masyeoyo,mul ma-syeo-yo,mul ma-sio-jo,I drink water,을 를,W0017.jpg
+W0018,sentence,이거 물이에요.,igeo murieyo,i-geo mu-ri-e-yo,i-go mu-ri-e-jo,This is water,,W0018.jpg
+W0019,word,커피,keopi,keo-pi,kho-phi,Coffee,,W0019.jpg
+W0020,sentence,커피 안 마셔요.,keopi an masyeoyo,keo-pi an ma-syeo-yo,kho-phi an ma-sio-jo,I don't drink coffee,을 를,W0020.jpg
+W0021,sentence,이거 커피예요.,igeo keopiyeyo,i-geo keo-pi-ye-yo,i-go kho-phi-je-jo,This is coffee,,W0021.jpg
+W0022,word,우유,uyu,u-yu,u-ju,Milk,,W0022.jpg
+W0023,sentence,우유 마셔요.,uyu masyeoyo,u-yu ma-syeo-yo,u-ju ma-sio-jo,I drink milk,을 를,W0023.jpg
+W0024,sentence,이거 우유예요.,igeo uyuyeyo,i-geo u-yu-ye-yo,i-go u-ju-je-jo,This is milk,,W0024.jpg
+W0025,word,오렌지,orenji,o-ren-ji,oo-ren-dżi,Orange,,W0025.jpg
+W0026,sentence,오렌지 먹어요.,orenji meogeoyo,o-ren-ji meo-geo-yo,oo-ren-dżi mo-go-jo,I eat an orange,을 를,W0026.jpg
+W0027,sentence,이거 오렌지예요.,igeo orenjiyeyo,i-geo o-ren-ji-ye-yo,i-go oo-ren-dżi-je-jo,This is an orange,,W0027.jpg
+W0028,word,체리,cheri,che-ri,cie-ri,Cherry,,W0028.jpg
+W0029,sentence,체리 먹어요.,cheri meogeoyo,che-ri meo-geo-yo,cie-ri mo-go-jo,I eat a cherry,을 를,W0029.jpg
+W0030,sentence,이거 체리예요.,igeo cheriyeyo,i-geo che-ri-ye-yo,i-go cie-ri-je-jo,This is a cherry,,W0030.jpg
+W0031,word,파인애플,painaepeul,pa-i-nae-peul,pha-i-ne-phyl,Pineapple,,W0031.jpg
+W0032,sentence,파인애플 먹어요.,painaepeul meogeoyo,pa-i-nae-peul meo-geo-yo,pha-i-ne-phyl mo-go-jo,I eat a pineapple,을 를,W0032.jpg
+W0033,sentence,이거 파인애플이에요.,igeo painaepeurieyo,i-geo pa-i-nae-peu-ri-e-yo,i-go pha-i-ne-phy-ri-e-jo,This is a pineapple,,W0033.jpg
+W0034,word,주스,juseu,ju-seu,czu-sy,Juice,,W0034.jpg
+W0035,sentence,주스 마셔요.,juseu masyeoyo,ju-seu ma-syeo-yo,czu-sy ma-sio-jo,I drink juice,을 를,W0035.jpg
+W0036,sentence,이거 주스예요.,igeo juseuyeyo,i-geo ju-seu-ye-yo,i-go dżu-sy-je-jo,This is juice,,W0036.jpg
+W0037,word,사과 주스,sagwa juseu,sa-gwa ju-seu,sa-gła dżu-sy,Apple juice,,W0037.jpg
+W0038,sentence,사과 주스 마셔요.,sagwa juseu masyeoyo,sa-gwa ju-seu ma-syeo-yo,sa-gła dżu-sy ma-sio-jo,I drink apple juice,을 를,W0038.jpg
+W0039,word,바나나 주스,banana juseu,ba-na-na ju-seu,pa-na-na dżu-sy,Banana juice,,W0039.jpg
+W0040,sentence,바나나 주스 마셔요.,banana juseu masyeoyo,ba-na-na ju-seu ma-syeo-yo,pa-na-na dżu-sy ma-sio-jo,I drink banana juice,을 를,W0040.jpg
+W0041,word,딸기 주스,ttalgi juseu,ttal-gi ju-seu,ttal-gi dżu-sy,Strawberry juice,,W0041.jpg
+W0042,sentence,딸기 주스 마셔요.,ttalgi juseu masyeoyo,ttal-gi ju-seu ma-syeo-yo,ttal-gi dżu-sy ma-sio-jo,I drink strawberry juice,을 를,W0042.jpg
+W0043,word,키위 주스,kiwi juseu,ki-wi ju-seu,khi-łi dżu-sy,Kiwi juice,,W0043.jpg
+W0044,sentence,키위 주스 마셔요.,kiwi juseu masyeoyo,ki-wi ju-seu ma-syeo-yo,khi-łi dżu-sy ma-sio-jo,I drink kiwi juice,을 를,W0044.jpg
+W0045,word,오렌지 주스,orenji juseu,o-ren-ji ju-seu,oo-ren-dżi dżu-sy,Orange juice,,W0045.jpg
+W0046,sentence,오렌지 주스 마셔요.,orenji juseu masyeoyo,o-ren-ji ju-seu ma-syeo-yo,oo-ren-dżi dżu-sy ma-sio-jo,I drink orange juice,을 를,W0046.jpg
+W0047,word,체리 주스,cheri juseu,che-ri ju-seu,cie-ri dżu-sy,Cherry juice,,W0047.jpg
+W0048,sentence,체리 주스 마셔요.,cheri juseu masyeoyo,che-ri ju-seu ma-syeo-yo,cie-ri dżu-sy ma-sio-jo,I drink cherry juice,을 를,W0048.jpg
+W0049,word,파인애플 주스,painaepeul juseu,pa-i-nae-peul ju-seu,pha-i-ne-phyl dżu-sy,Pineapple juice,,W0049.jpg
+W0050,sentence,파인애플 주스 마셔요.,painaepeul juseu masyeoyo,pa-i-nae-peul ju-seu ma-syeo-yo,pha-i-ne-phyl dżu-sy ma-sio-jo,I drink pineapple juice,을 를,W0050.jpg
+W0051,sentence,주세요.,juseyo,ju-se-yo,czu-se-jo,Please give me,을 를,W0051.jpg
+W0052,sentence,오렌지 주스 주세요.,orenji juseu juseyo,o-ren-ji ju-seu ju-se-yo,oo-ren-dżi dżu-sy dżu-se-jo,Please give me orange juice,을 를,W0052.jpg
+W0053,sentence,물 주세요.,mul juseyo,mul ju-se-yo,mul dżu-se-jo,Please give me water,을 를,W0053.jpg
+W0054,sentence,사과 주스 주세요.,sagwa juseu juseyo,sa-gwa ju-seu ju-se-yo,sa-gła dżu-sy dżu-se-jo,Please give me apple juice,을 를,W0054.jpg

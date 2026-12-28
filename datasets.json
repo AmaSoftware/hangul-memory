@@ -1,3 +1,4 @@
 [
-  { "id": "course", "name": "Course", "file": "course.csv" }
+  { "id": "course", "name": "Course", "file": "course.csv" },
+  { "id": "mywords", "name": "My Words", "file": "mywords.csv" }
 ]

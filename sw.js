@@ -1,13 +1,13 @@
 // Hangul Memory service worker.
 // Serves the saved copy straight away (works offline) and refreshes the
 // saved copy in the background whenever the phone is online, so an edited
-// course.csv, rules.json or index.html shows up on the next launch.
+// course.csv or index.html shows up on the next launch.
 // The datasets are not in FILES: index.html saves them in this cache, under the same name. An update takes them
 // over from the cache of the version before.
 // Other apps on the same web address keep their copies in the same store, under their own names. This file
 // only uses CACHE, and only removes older caches of this app. index.html has the same CACHE and FILES.
 var CACHE = 'hangul-memory-v1';
-var FILES = ['./', 'index.html', 'datasets.json', 'rules.json', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+var FILES = ['./', 'index.html', 'datasets.json', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 // The files come from the server, never from the browser's own copies: GitHub Pages lets the browser keep a file
 // for 10 minutes, and an old one would then stay in the new cache.
