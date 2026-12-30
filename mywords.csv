@@ -53,3 +53,41 @@ W0051,sentence,주세요.,juseyo,ju-se-yo,czu-se-jo,Please give me,을 를,W0051
 W0052,sentence,오렌지 주스 주세요.,orenji juseu juseyo,o-ren-ji ju-seu ju-se-yo,oo-ren-dżi dżu-sy dżu-se-jo,Please give me orange juice,을 를,W0052.jpg
 W0053,sentence,물 주세요.,mul juseyo,mul ju-se-yo,mul dżu-se-jo,Please give me water,을 를,W0053.jpg
 W0054,sentence,사과 주스 주세요.,sagwa juseu juseyo,sa-gwa ju-seu ju-se-yo,sa-gła dżu-sy dżu-se-jo,Please give me apple juice,을 를,W0054.jpg
+W0055,word,김밥,gimbap,gim-bap,kim-bap,Gimbap,,W0055.jpg
+W0056,sentence,김밥 주세요.,gimbap juseyo,gim-bap ju-se-yo,kim-bap czu-se-jo,Please give me gimbap,을 를,W0056.jpg
+W0057,word,메뉴,menyu,me-nyu,me-nju,Menu,,W0057.jpg
+W0058,sentence,메뉴 주세요.,menyu juseyo,me-nyu ju-se-yo,me-nju dżu-se-jo,Please give me the menu,을 를,W0058.jpg
+W0059,word,이거,igeo,i-geo,i-go,This,,W0059.jpg
+W0060,sentence,이거 주세요.,igeo juseyo,i-geo ju-se-yo,i-go dżu-se-jo,Please give me this,을 를,W0060.jpg
+W0061,word,저거,jeogeo,jeo-geo,czo-go,That,,W0061.jpg
+W0062,sentence,저거 주세요.,jeogeo juseyo,jeo-geo ju-se-yo,czo-go dżu-se-jo,Please give me that,을 를,W0062.jpg
+W0063,word,하고,hago,ha-go,ha-goo,And,,W0063.jpg
+W0064,word,이거하고 저거,igeohago jeogeo,i-geo-ha-go jeo-geo,i-go-ha-goo dżo-go,This and that,,W0064.jpg
+W0065,sentence,이거하고 저거 주세요.,igeohago jeogeo juseyo,i-geo-ha-go jeo-geo ju-se-yo,i-go-ha-goo dżo-go dżu-se-jo,Please give me this and that,을 를,W0065.jpg
+W0066,sentence,먹어요.,meogeoyo,meo-geo-yo,mo-go-jo,I eat,을 를,W0066.jpg
+W0067,sentence,마셔요.,masyeoyo,ma-syeo-yo,ma-sio-jo,I drink,을 를,W0067.jpg
+W0068,sentence,이거 먹어요.,igeo meogeoyo,i-geo meo-geo-yo,i-go mo-go-jo,I eat this,을 를,W0068.jpg
+W0069,sentence,이거 마셔요.,igeo masyeoyo,i-geo ma-syeo-yo,i-go ma-sio-jo,I drink this,을 를,W0069.jpg
+W0070,word,콜라,kolla,kol-la,khool-la,Cola,,W0070.jpg
+W0071,sentence,콜라 주세요.,kolla juseyo,kol-la ju-se-yo,khool-la dżu-se-jo,Please give me cola,을 를,W0071.jpg
+W0072,word,피자하고 콜라,pijahago kolla,pi-ja-ha-go kol-la,phi-dża-ha-goo khool-la,Pizza and cola,,W0072.jpg
+W0073,word,케이크,keikeu,ke-i-keu,khe-i-khy,Cake,,W0073.jpg
+W0074,word,커피하고 케이크,keopihago keikeu,keo-pi-ha-go ke-i-keu,kho-phi-ha-goo khe-i-khy,Coffee and cake,,W0074.jpg
+W0075,word,엄마,eomma,eom-ma,om-ma,Mum,,W0075.jpg
+W0076,word,아빠,appa,a-ppa,a-ppa,Dad,,W0076.jpg
+W0077,sentence,엄마를 사랑해요.,eommareul saranghaeyo,eom-ma-reul sa-rang-hae-yo,om-ma-ryl sa-rang-he-jo,I love Mum,,W0077.jpg
+W0078,sentence,아빠를 사랑해요.,appareul saranghaeyo,a-ppa-reul sa-rang-hae-yo,a-ppa-ryl sa-rang-he-jo,I love Dad,,W0078.jpg
+W0079,sentence,좋아해요.,joahaeyo,jo-a-hae-yo,czu-ła-he-jo,I like it,을 를,W0079.jpg
+W0080,sentence,체리 좋아해요.,cheri joahaeyo,che-ri jo-a-hae-yo,cie-ri dżu-ła-he-jo,I like cherries,을 를,W0080.jpg
+W0081,word,소주,soju,so-ju,soo-dżu,Soju,,W0081.jpg
+W0082,sentence,소주 좋아해요.,soju joahaeyo,so-ju jo-a-hae-yo,soo-dżu dżu-ła-he-jo,I like soju,을 를,W0082.jpg
+W0083,sentence,이거 좋아해요.,igeo joahaeyo,i-geo jo-a-hae-yo,i-go dżu-ła-he-jo,I like this,을 를,W0083.jpg
+W0084,sentence,저거 좋아해요.,jeogeo joahaeyo,jeo-geo jo-a-hae-yo,czo-go dżu-ła-he-jo,I like that,을 를,W0084.jpg
+W0085,sentence,안 좋아해요.,an joahaeyo,an jo-a-hae-yo,an dżu-ła-he-jo,I don't like it,을 를,W0085.jpg
+W0086,word,미국,miguk,mi-guk,mi-guk,The USA,,W0086.jpg
+W0087,word,폴란드,pollandeu,pol-lan-deu,phool-lan-dy,Poland,,W0087.jpg
+W0088,word,독일,dogil,do-gil,too-gil,Germany,,W0088.jpg
+W0089,word,가나,gana,ga-na,ka-na,Ghana,,W0089.jpg
+W0090,word,영국,yeongguk,yeong-guk,jong-guk,The UK,,W0090.jpg
+W0091,word,일본,ilbon,il-bon,il-boon,Japan,,W0091.jpg
+W0092,word,사람,saram,sa-ram,sa-ram,Person,,W0092.jpg
